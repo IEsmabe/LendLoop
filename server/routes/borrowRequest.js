@@ -1,4 +1,5 @@
 const express = require('express');
+const { STATUS_CODES } = require('../constants/statusCodes');
 const router = express.Router();
 
 //Temporary storage
@@ -10,9 +11,12 @@ router.post('/request', (req, res) => {
 
     // Validate required fields
     if (!userId || !itemId || !borrowDate || !returnDate) {
-        return apiResponse(res, 400, 
+        return apiResponse(
+            res, 
+            STATUS_CODES.BAD_REQUEST, 
             false, 
-            'All fields are required');
+            'All fields are required'
+        );
     }
 
     // Create borrowing request
@@ -27,14 +31,24 @@ router.post('/request', (req, res) => {
 
     borrowingRequests.push(newRequest);
 
-    return apiResponse(res, 201, true, 
+    return apiResponse(
+        res, 
+        STATUS_CODES.CREATED, 
+        true, 
         'Borrowing request submitted successfully', 
-        newRequest);
+        newRequest
+    );
 });
 
 //  View all borrowing requests
 router.get('/', (req, res) => {
-    return apiResponse(res, 200, true, 'Borrowing requests retrieved successfully', borrowingRequests);
+    return apiResponse(
+        res, 
+        STATUS_CODES.OK, 
+        true, 
+        'Borrowing requests retrieved successfully', 
+        borrowingRequests
+    );
 });
 
 
@@ -48,8 +62,12 @@ router.put('/:id/approval', (req, res) => {
 
     // Validate status
     if (!['approved', 'rejected'].includes(status)) {
-        return apiResponse(res, 400, false, 
-            'Status must be approved or rejected');
+        return apiResponse(
+            res, 
+            STATUS_CODES.BAD_REQUEST, 
+            false, 
+            'Status must be approved or rejected'
+        );
     }
 
     // Find request
@@ -58,19 +76,33 @@ router.put('/:id/approval', (req, res) => {
     );
 
     if (!request) {
-        return apiResponse(res, 404, false, 'Borrowing request not found');
+        return apiResponse(
+            res, 
+            STATUS_CODES.NOT_FOUND, 
+            false, 
+            'Borrowing request not found'
+        );
     }
 
     // Only pending requests can be approved or rejected
     if (request.status !== 'pending') {
-        return apiResponse(res, 400, false, 'Request has already been processed');
+        return apiResponse(
+            res, 
+            STATUS_CODES.BAD_REQUEST, 
+            false, 
+            'Request has already been processed');
     }
 
     request.status = status;
 
-    return apiResponse(res, 200, true, `Request ${status} successfully`, request);
+    return apiResponse(
+        res, 
+        STATUS_CODES.OK, 
+        true, 
+        `Request ${status} successfully`, 
+        request);
 });
 
 
-
 module.exports = router;
+

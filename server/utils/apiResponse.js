@@ -1,3 +1,5 @@
+import { STATUS_CODES } from "../constants/statusCodes";
+
 export const apiResponse = (
   res,
   statusCode,
@@ -6,6 +8,7 @@ export const apiResponse = (
   data = null
 ) => {
   return res.status(statusCode).json({
+    statusCode,
     success,
     message,
     data
