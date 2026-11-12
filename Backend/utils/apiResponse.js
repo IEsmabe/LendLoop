@@ -1,4 +1,4 @@
-export const apiResponse = (
+const apiResponse = (
   res,
   statusCode,
   success,
@@ -6,8 +6,11 @@ export const apiResponse = (
   data = null
 ) => {
   return res.status(statusCode).json({
+    statusCode,
     success,
     message,
     data
   });
 };
+
+module.exports = { apiResponse };
