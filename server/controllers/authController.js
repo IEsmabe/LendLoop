@@ -4,7 +4,7 @@ const {
   resendUserVerification,
   loginUser,
   getUserById
-} = require("../services/authService");
+} = require("../services/authServices");
 
 // Register
 const register = async (req, res) => {
@@ -37,7 +37,7 @@ const register = async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@adnu\.edu\.ph$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@adnu\\.edu\\.ph$/;
 
     if (!emailRegex.test(normalizedEmail)) {
       return res.status(400).json({
