@@ -1,8 +1,8 @@
-import { STATUS_CODES } from "../constants/statusCodes";
+const { STATUS_CODES } = require("../constants/statusCodes");
 
-export const apiResponse = (
+const apiResponse = (
   res,
-  statusCode,
+  statusCode = STATUS_CODES.OK,
   success,
   message,
   data = null
@@ -14,3 +14,5 @@ export const apiResponse = (
     data
   });
 };
+
+module.exports = { apiResponse };
