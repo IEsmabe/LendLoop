@@ -1,61 +1,74 @@
-const express = require('express');
-const { apiResponse } = require('../utils/apiResponse');
-const app = express();
+const express = require("express");
+const { apiResponse } = require("../utils/apiResponse");
 
-let items = [
-    { id: '1', name: 'Macbook'}
-]
+const router = express.Router();
 
+// Temporary in-memory storage. Replace with a MongoDB model before production.
+let items = [{ id: "1", name: "Macbook" }];
 
-//See all available items
-app.get('/', (req, res) => {
-    res.send({ data: "List of Items"})
-})
-
-//Find Item using ID
-app.get('/:id', (req, res) => {
-    const item = item.find(i => i.id == req.paramsid);
-
-    if (!item) {
-        return apiResponse(
-            'Item not found',
-            400
-        );
-    }
-    return res.success(item, 'Item found');
+// See all available items
+router.get("/", (req, res) => {
+  return apiResponse(
+    res,
+    200,
+    true,
+    "List of items retrieved successfully",
+    items
+  );
 });
 
-//list Item to lend
-app.post('/', (req, res) => {
-    const {name} = req.body;
+// Find an item using its ID
+router.get("/:id", (req, res) => {
+  const item = items.find((entry) => entry.id === req.params.id);
 
-    if(!name) {
-        return  apiResponse(
-            'Name required',
-            400
-        );
-    }
+  if (!item) {
+    return apiResponse(res, 404, false, "Item not found");
+  }
 
-    const newItem = {
-        id: String(items.length + 1),
-        name
-    };
-    items.push(newItem);
-    return res.success(newItem, 'Item listed successfully', 201);
+  return apiResponse(res, 200, true, "Item retrieved successfully", item);
 });
 
+// List an item to lend
+router.post("/", (req, res) => {
+  const { name } = req.body;
 
-//delete a listed item
-app.delete('/:id' , (req, res) => {
-    const itemIndex = items.findIndex(i => i.id === req.params.id);
+  if (typeof name !== "string" || !name.trim()) {
+    return apiResponse(res, 400, false, "A valid item name is required");
+  }
 
-    if (itemIndex === -1) {
-    return  apiResponse(
-            'Item not found',
-            404
-        );
-    }
+  const newItem = {
+    id: String(items.length + 1),
+    name: name.trim()
+  };
 
-    items.splice(itemIndex, 1);
-    return res.success(null, 'Item deleted successfully');
+  items.push(newItem);
+
+  return apiResponse(
+    res,
+    201,
+    true,
+    "Item listed successfully",
+    newItem
+  );
 });
+
+// Delete a listed item
+router.delete("/:id", (req, res) => {
+  const itemIndex = items.findIndex((entry) => entry.id === req.params.id);
+
+  if (itemIndex === -1) {
+    return apiResponse(res, 404, false, "Item not found or does not exist");
+  }
+
+  const [deletedItem] = items.splice(itemIndex, 1);
+
+  return apiResponse(
+    res,
+    200,
+    true,
+    "Item deleted successfully",
+    deletedItem
+  );
+});
+
+module.exports = router;
