@@ -167,8 +167,8 @@ Existing convention is plain task IDs (`LL-FE-02`, `LL-BE-04`), so task branches
 
 | Task | Status | Branch | Notes |
 |---|---|---|---|
-| LL-FE-01 | 🔄 In progress | `LL-FE-01` | shared assets + auth screen drafted |
-| LL-FE-03 | ⏳ Pending | | |
+| LL-FE-01 | ✅ Frontend built | `LL-FE-01` | shared assets + `auth.html` |
+| LL-FE-03 | ✅ Frontend built | `LL-FE-03` | `items.html` search/filter/sort |
 | LL-FE-04 | ⏳ Pending | | |
 | LL-FE-07 | ⏳ Pending | | |
 | LL-FE-09 | ⏳ Pending | | |
