@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LendLoop | Sign in or create an account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/lendloop.css" />
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="brand" id="brand">
+        <div class="brand-mark">L</div>
+        <div>Lend<span>Loop</span></div>
+      </div>
+      <p class="kicker" style="text-align:center;margin-bottom:4px">ATENEO DE NAGA UNIVERSITY</p>
+      <h1 id="auth-title" style="text-align:center;font-size:24px;margin-bottom:22px">Student borrowing, simplified.</h1>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-login" class="active" role="tab" aria-selected="true">Log in</button>
+        <button type="button" id="tab-register" role="tab" aria-selected="false">Register</button>
+      </div>
+
+      <div id="alert-slot"></div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">ADNU email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@gbox.adnu.edu.ph" />
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="input-wrap">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" />
+            <button type="button" class="toggle" data-toggle="login-password" aria-label="Show password"></button>
+          </div>
+          <div class="field-error"></div>
+        </div>
+        <button type="submit" class="btn full" id="login-submit">Log in</button>
+        <p class="auth-footer">
+          Only <strong>@adnu.edu.ph</strong> accounts can access LendLoop.
+        </p>
+      </form>
+
+      <form id="register-form" class="hidden" novalidate>
+        <div class="field">
+          <label for="register-name">Full name</label>
+          <input id="register-name" name="fullName" type="text" autocomplete="name" placeholder="Juan Dela Cruz" />
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label for="register-email">ADNU email</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@gbox.adnu.edu.ph" />
+          <div class="field-hint">Must end in <strong>@adnu.edu.ph</strong>.</div>
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label for="register-password">Password</label>
+          <div class="input-wrap">
+            <input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+            <button type="button" class="toggle" data-toggle="register-password" aria-label="Show password"></button>
+          </div>
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label for="register-confirm">Confirm password</label>
+          <div class="input-wrap">
+            <input id="register-confirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Repeat your password" />
+            <button type="button" class="toggle" data-toggle="register-confirm" aria-label="Show password"></button>
+          </div>
+          <div class="field-error"></div>
+        </div>
+        <button type="submit" class="btn full" id="register-submit">Create account</button>
+        <p class="auth-footer">
+          By registering you confirm you are an ADNU student.
+        </p>
+      </form>
+
+      <div id="register-success" class="hidden" style="text-align:center;padding:10px 0">
+        <div class="success-icon" style="margin:0 auto 16px" id="success-icon"></div>
+        <h2 style="font-size:20px;margin-bottom:8px">Check your ADNU inbox</h2>
+        <p class="muted small">We sent a verification link to <strong id="success-email"></strong>. It expires in 15 minutes.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" id="success-login">Go to log in</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/api.js"></script>
+  <script src="assets/ui.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var ui = window.LL.ui;
+      var api = window.LL.api;
+
+      var loginForm = document.getElementById("login-form");
+      var registerForm = document.getElementById("register-form");
+      var registerSuccess = document.getElementById("register-success");
+      var alertSlot = document.getElementById("alert-slot");
+
+      document.getElementById("success-icon").innerHTML = ui.icon("check", 28);
+
+      function setMode(mode) {
+        var isLogin = mode === "login";
+        document.getElementById("tab-login").classList.toggle("active", isLogin);
+        document.getElementById("tab-register").classList.toggle("active", !isLogin);
+        document.getElementById("tab-login").setAttribute("aria-selected", String(isLogin));
+        document.getElementById("tab-register").setAttribute("aria-selected", String(!isLogin));
+        loginForm.classList.toggle("hidden", !isLogin);
+        registerForm.classList.toggle("hidden", isLogin);
+        registerSuccess.classList.add("hidden");
+        ui.clearAlert(alertSlot);
+      }
+
+      document.getElementById("tab-login").addEventListener("click", function () { setMode("login"); });
+      document.getElementById("tab-register").addEventListener("click", function () { setMode("register"); });
+      document.getElementById("success-login").addEventListener("click", function () { setMode("login"); });
+
+      document.getElementById("brand").addEventListener("click", function () { setMode("login"); });
+
+      document.querySelectorAll("[data-toggle]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var field = document.getElementById(btn.getAttribute("data-toggle"));
+          if (!field) {
+            return;
+          }
+          var show = field.type === "password";
+          field.type = show ? "text" : "password";
+          btn.innerHTML = ui.icon(show ? "eyeOff" : "eye", 18);
+          btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        });
+      });
+
+      // Mark the default password toggle icons.
+      document.querySelectorAll("[data-toggle]").forEach(function (btn) {
+        btn.innerHTML = ui.icon("eye", 18);
+      });
+
+      registerForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        ui.clearFieldErrors(registerForm);
+        ui.clearAlert(alertSlot);
+
+        var firstInvalid = ui.validateRequired(registerForm, [
+          { field: "fullName", label: "Full name", minLength: 2, maxLength: 150 },
+          { field: "email", label: "Email", email: true, emailMessage: "Enter a valid @adnu.edu.ph email address." },
+          { field: "password", label: "Password", minLength: 8 },
+          { field: "confirmPassword", label: "Confirm password", minLength: 8 }
+        ]);
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        var password = registerForm.elements.password.value;
+        var confirm = registerForm.elements.confirmPassword.value;
+        if (password !== confirm) {
+          ui.setFieldError(registerForm.elements.confirmPassword, "Passwords do not match.");
+          registerForm.elements.confirmPassword.focus();
+          return;
+        }
+
+        var submit = document.getElementById("register-submit");
+        ui.setLoading(submit, true, "Creating account...");
+
+        try {
+          var result = await api.register({
+            fullName: registerForm.elements.fullName.value,
+            email: registerForm.elements.email.value,
+            password: password
+          });
+
+          registerForm.classList.add("hidden");
+          document.getElementById("success-email").textContent =
+            (result && result.email) || registerForm.elements.email.value;
+          registerSuccess.classList.remove("hidden");
+          ui.showAlert(alertSlot, (result && result.message) || "Registration successful.", "success");
+        } catch (error) {
+          ui.showAlert(alertSlot, error.message || "Registration failed. Please try again.", "error");
+        } finally {
+          ui.setLoading(submit, false);
+        }
+      });
+
+      loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        ui.clearFieldErrors(loginForm);
+        ui.clearAlert(alertSlot);
+
+        var firstInvalid = ui.validateRequired(loginForm, [
+          { field: "email", label: "Email", email: true, emailMessage: "Enter a valid @adnu.edu.ph email address." },
+          { field: "password", label: "Password", minLength: 1 }
+        ]);
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        var submit = document.getElementById("login-submit");
+        ui.setLoading(submit, true, "Logging in...");
+
+        try {
+          var result = await api.login({
+            email: loginForm.elements.email.value,
+            password: loginForm.elements.password.value
+          });
+
+          api.setSession({
+            token: result.token,
+            user: result.user
+          });
+
+          ui.toast("Welcome back, " + (result.user && result.user.fullName ? result.user.fullName.split(" ")[0] : "student") + ".", "success");
+          window.location.href = "items.html";
+        } catch (error) {
+          var message = error.message || "Login failed. Please try again.";
+          if (error.code === "EMAIL_NOT_VERIFIED") {
+            message = "Please verify your university email before logging in.";
+          }
+          ui.showAlert(alertSlot, message, "error");
+        } finally {
+          ui.setLoading(submit, false);
+        }
+      });
+
+      // If a session already exists, go straight to the app.
+      if (api.getSession() && api.getSession().token) {
+        window.location.href = "items.html";
+      }
+    })();
+  </script>
+</body>
+</html>
