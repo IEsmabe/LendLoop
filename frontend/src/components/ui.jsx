@@ -18,6 +18,8 @@ export function Icon({ name, size = 20 }) {
     arrow: <path d="m9 18 6-6-6-6" />,
     bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />,
     flag: <path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0" />,
+    check: <path d="m5 12 4 4L19 6" />,
+    close: <path d="M6 6l12 12M18 6 6 18" />,
     camera: <><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" /><circle cx="12" cy="13" r="3" /></>
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -52,8 +54,13 @@ export function AppShell({ active, session, navigate, onLogout, children }) {
       </button>
       <nav aria-label="Main navigation">
         <div className="nav-label">MENU</div>
-        <button type="button" className={`nav-item${active === "Discover" ? " active" : ""}`}
-          onClick={() => go("/items")}><Icon name="search" /><span>Discover</span></button>
+        {[
+          { label: "Discover", path: "/items", icon: "search" },
+          { label: "Notifications", path: "/notifications", icon: "bell" }
+        ].map((item) => <button key={item.path} type="button"
+          className={`nav-item${active === item.label ? " active" : ""}`} onClick={() => go(item.path)}>
+          <Icon name={item.icon} /><span>{item.label}</span>
+        </button>)}
       </nav>
       <div className="sidebar-profile">
         <div className="avatar">{initials(session.user.fullName)}</div>

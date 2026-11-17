@@ -4,6 +4,7 @@ import DiscoverPage from "./pages/DiscoverPage";
 import AuthPage from "./pages/AuthPage";
 import ItemDetailsPage from "./pages/ItemDetailsPage";
 import ListingPage from "./pages/ListingPage";
+import NotificationsPage from "./pages/NotificationsPage";
 
 function currentPath() {
   return `${window.location.pathname}${window.location.search}`;
@@ -84,6 +85,9 @@ export default function App() {
   const pathname = path.split("?")[0];
   if (pathname === "/items/new") {
     return <ListingPage navigate={navigate} session={session} onLogout={handleLogout} />;
+  }
+  if (pathname === "/notifications") {
+    return <NotificationsPage navigate={navigate} session={session} onLogout={handleLogout} />;
   }
   const editMatch = pathname.match(/^\/items\/([^/?]+)\/edit$/);
   if (editMatch) {
