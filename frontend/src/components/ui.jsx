@@ -56,7 +56,8 @@ export function AppShell({ active, session, navigate, onLogout, children }) {
         <div className="nav-label">MENU</div>
         {[
           { label: "Discover", path: "/items", icon: "search" },
-          { label: "Notifications", path: "/notifications", icon: "bell" }
+          { label: "Notifications", path: "/notifications", icon: "bell" },
+          { label: "Reports & OSA", path: "/reports", icon: "flag" }
         ].map((item) => <button key={item.path} type="button"
           className={`nav-item${active === item.label ? " active" : ""}`} onClick={() => go(item.path)}>
           <Icon name={item.icon} /><span>{item.label}</span>
