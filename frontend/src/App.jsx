@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, getSession, setSession } from "./api";
-import { Button } from "./components/ui";
+import DiscoverPage from "./pages/DiscoverPage";
 import AuthPage from "./pages/AuthPage";
 
 function currentPath() {
@@ -51,9 +51,5 @@ export default function App() {
 
   if (!session) return <AuthPage onSubmit={handleSubmit} onAuthenticated={handleAuthenticated} />;
 
-  return <main className="content">
-    <h1>Signed in</h1>
-    <p>{session.user.fullName}</p>
-    <Button secondary onClick={handleLogout}>Log out</Button>
-  </main>;
+  return <DiscoverPage navigate={navigate} session={session} onLogout={handleLogout} />;
 }
