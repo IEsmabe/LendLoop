@@ -138,7 +138,7 @@ Mock mode is opt-in (`?mock=1` or `localStorage.ll_mock = "1"`) for isolated fro
 
 ### 5.2 Branch plan
 
-The repository names task branches using their Trello IDs. Existing local branches include `LL-FE-01`, `LL-FE-03`, and the current `LL-FE-04`. The React migration puts shared routing, API, and UI components together with John's assigned screens on `LL-FE-04`; creating task branches that duplicate that complete app would not isolate ownership or reduce conflicts. No other member branch is modified. No push or merge has been performed.
+The repository names task branches using their Trello IDs. Existing local branches include `LL-FE-01`, `LL-FE-03`, and the current `LL-FE-04`. The React migration puts shared routing, API, and UI components together with John's assigned screens on `LL-FE-04`; creating task branches that duplicate that complete app would not isolate ownership or reduce conflicts. The older `LL-FE-01` and `LL-FE-03` commits contain the superseded standalone-page versions and are not being pushed. No other member branch is modified.
 
 ### 5.3 Implementation order
 
@@ -178,10 +178,10 @@ The repository names task branches using their Trello IDs. Existing local branch
 ## 7. Git status
 
 - Current branch: `LL-FE-04`.
-- The React/JavaScript migration, assigned frontend screens, and frontend tests are uncommitted on this branch.
-- The earlier `LL-FE-03` commit is present in branch history; no push or merge has been performed.
+- React/JavaScript migration, assigned frontend screens, and frontend tests are committed as `8a337d6` on this branch.
+- `LL-FE-04` is pushed to `origin/LL-FE-04`. Earlier `LL-FE-01` and `LL-FE-03` HTML commits remain local and unpushed because the React migration supersedes those standalone pages.
 - No merges performed. No other member's branch modified.
-- Push status: pending.
+- Push status: `LL-FE-04` published; no PR or merge created.
 
 ---
 
