@@ -82,23 +82,23 @@ LL-INT-03's member list contains only Ian (`67bbd261…`), but the written assig
 - Remote branches verified during this audit: `LL-BE-02` through `LL-BE-07`, `LL-FE-02`, `LL-FE-04`, `LL-FE-05`, and `main`. No remote `LL-FE-01`, `LL-FE-03`, `LL-FE-07`, `LL-FE-09`, or `LL-INT-*` branches were found.
 - Backend is Node/Express + Mongoose + JWT + bcrypt + nodemailer. Branches are divergent (`server/` vs `Backend/`), so the integrator must reconcile them.
 
-### 4.1 Existing API contracts used by the frontend
+### 4.1 Backend contracts inspected
 
-| Feature | Method & path | Source branch |
-|---|---|---|
-| Register | `POST /api/auth/register` `{fullName,email,password}` | LL-BE-02/03/04/07 |
-| Login | `POST /api/auth/login` `{email,password}` → `{token,user}` | LL-BE-02/03/04/07 |
-| Verify email | `POST /api/auth/verify-email` `{token}` | LL-BE-02/03/04/07 |
-| Resend verification | `POST /api/auth/resend-verification` `{email}` | LL-BE-02/03/04/07 |
-| Current user | `GET /api/auth/me` (Bearer) | LL-BE-02/03/04/07 |
-| List items | `GET /api/items?page=&limit=` | LL-BE-04 |
-| Search items | `GET /api/items/search?keyword=&category=&condition=` | LL-BE-04 |
-| Item detail | `GET /api/items/:id` | LL-BE-04 |
-| Create item | `POST /api/items` (Bearer) | LL-BE-04 |
-| Update item | `PUT /api/items/:id` (Bearer) | LL-BE-04 |
-| Delete item | `DELETE /api/items/:id` (Bearer) | LL-BE-04 |
-| Borrow request | `POST /api/borrow-requests/request` | LL-BE-03/07 |
-| Borrow decisions | `PUT /api/borrow-requests/:id/approval` | LL-BE-03/07 |
+| Feature | Verified method & path | Used by frontend | Source branch |
+|---|---|---|---|
+| Register | `POST /api/auth/register` `{fullName,email,password}` | Yes | LL-BE-04 |
+| Login | `POST /api/auth/login` `{email,password}` → `{token,user}` | Yes | LL-BE-04 |
+| Verify email | `POST /api/auth/verify-email` `{token}` | No | LL-BE-04 |
+| Resend verification | `POST /api/auth/resend-verification` `{email}` | No | LL-BE-04 |
+| Current user | `GET /api/auth/me` (Bearer) | No | LL-BE-04 |
+| List items | `GET /api/items?page=&limit=` (Bearer) | Yes | LL-BE-04 |
+| Search items | `GET /api/items/search?keyword=&category=&condition=` (Bearer) | Yes | LL-BE-04 |
+| Item detail | `GET /api/items/:id` (Bearer) | Yes | LL-BE-04 |
+| Create item | `POST /api/items` (Bearer) | Yes | LL-BE-04 |
+| Update item | `PUT /api/items/:id` (Bearer) | Yes | LL-BE-04 |
+| Delete item | `DELETE /api/items/:id` (Bearer) | No | LL-BE-04 |
+| Borrow request | `POST /api/borrow-requests/request` | Yes | LL-BE-03 |
+| Borrow decisions | `PUT /api/borrow-requests/:id/approval` | No | LL-BE-03 |
 
 ### 4.2 Missing backend (blockers)
 
@@ -123,6 +123,7 @@ frontend/
     App.jsx                 # lightweight client-side route handling
     api.js                  # API client and opt-in mock adapter
     components/ui.jsx       # shared shell, controls, item card, metrics
+    index.css               # Tailwind import and page-specific styles
     pages/
       AuthPage.jsx          # LL-FE-01 / LL-INT-02
       DiscoverPage.jsx      # LL-FE-03 / LL-INT-03
@@ -169,7 +170,7 @@ The repository names task branches using their Trello IDs. Existing local branch
 | LL-FE-07 | IMPLEMENTED — NOT TESTED | `LL-FE-04` | Notification page and mock API paths exist; real notification service is unavailable |
 | LL-FE-09 | IMPLEMENTED — NOT TESTED | `LL-FE-04` | Report form exists; rendered UI and private handling are not verified |
 | LL-INT-02 | IN PROGRESS | `LL-FE-04` | Mock auth flow tested; logout does not clear App's in-memory session state (see §8) |
-| LL-INT-03 | TESTED — AWAITING BACKEND | `LL-FE-04` | Mock API flow passes and available source contracts match; no live server/UI E2E |
+| LL-INT-03 | IMPLEMENTED — NOT TESTED | `LL-FE-04` | Mock API flow passes and available source contracts match; no live server/UI E2E |
 | LL-INT-05 | BLOCKED BY DEPENDENCY | `LL-FE-04` | Notification/score/rewards paths are unverified assumptions; backend routes unavailable |
 | LL-INT-06 | BLOCKED BY DEPENDENCY | `LL-FE-04` | `/api/reports` and OSA workflow are unverified; reporting backend unavailable |
 | LL-INT-07 | IN PROGRESS | `LL-FE-04` | One mock API workflow test and build pass; full system acceptance/E2E not performed |
