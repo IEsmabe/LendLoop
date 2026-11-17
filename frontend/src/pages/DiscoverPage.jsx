@@ -48,6 +48,18 @@ export default function DiscoverPage({
     onSearch?.({ keyword: nextQuery, category, condition });
   }
 
+  function changeCategory(value) {
+    const nextCategory = category === value ? "" : value;
+    setCategory(nextCategory);
+    onSearch?.({ keyword: query, category: nextCategory, condition });
+  }
+
+  function changeCondition(event) {
+    const nextCondition = event.target.value;
+    setCondition(nextCondition);
+    onSearch?.({ keyword: query, category, condition: nextCondition });
+  }
+
   return <AppShell active="Discover" session={session} navigate={navigate} onLogout={onLogout}>
     <PageTitle title="Discover items" text="Find what you need from the ADNU community." />
     <form className="search-box" onSubmit={search}>
@@ -57,13 +69,13 @@ export default function DiscoverPage({
       <Button type="submit">Search</Button>
     </form>
     <div className="filters" aria-label="Item categories">
-      <button type="button" className={!category ? "selected" : ""} onClick={() => setCategory("")}>All items</button>
+      <button type="button" className={!category ? "selected" : ""} onClick={() => changeCategory("")}>All items</button>
       {categories.map((name) => <button type="button" key={name}
-        className={category === name ? "selected" : ""} onClick={() => setCategory(category === name ? "" : name)}>{name}</button>)}
+        className={category === name ? "selected" : ""} onClick={() => changeCategory(name)}>{name}</button>)}
     </div>
     <div className="row wrap between mb-16">
       <label className="filter-field">Condition
-        <select value={condition} onChange={(event) => setCondition(event.target.value)}>
+        <select value={condition} onChange={changeCondition}>
           {conditions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </label>

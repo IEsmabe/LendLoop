@@ -1,27 +1,62 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../api";
 import { AppShell, Alert, Button, Icon, StateBlock } from "../components/ui";
 import { addDays, localDate } from "../utils";
 
-export default function ItemDetailsPage({ navigate, session, onLogout, item, onBorrow }) {
+export default function ItemDetailsPage({ navigate, session, onLogout, id }) {
+  const [item, setItem] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [borrowDate, setBorrowDate] = useState(localDate(new Date()));
   const [returnDate, setReturnDate] = useState(localDate(addDays(new Date(), 1)));
   const [feedback, setFeedback] = useState(null);
+  const [busy, setBusy] = useState(false);
 
-  function requestBorrow(event) {
+  useEffect(() => {
+    let active = true;
+    api.getItem(id).then(({ item: found }) => {
+      if (active) setItem(found);
+    }).catch((requestError) => {
+      if (active) setError(requestError.message || "Unable to load this item.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, [id]);
+
+  async function requestBorrow(event) {
     event.preventDefault();
+    if (!session.user.id) {
+      return setFeedback({ type: "error", message: "Your session is missing account details. Sign in again." });
+    }
     if (returnDate <= borrowDate) {
       return setFeedback({ type: "error", message: "Choose a return date after the borrow date." });
     }
-    if (!onBorrow) {
-      return setFeedback({ type: "error", message: "Borrowing is not connected yet." });
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const result = await api.createBorrowRequest({
+        userId: session.user.id,
+        itemId: id,
+        borrowDate,
+        returnDate
+      });
+      setFeedback({ type: "success", message: result.message || "Your borrowing request was sent." });
+    } catch (requestError) {
+      setFeedback({ type: "error", message: requestError.message || "Unable to submit your request." });
+    } finally {
+      setBusy(false);
     }
-    onBorrow({ itemId: item._id, borrowDate, returnDate });
   }
+
+  const ownerId = item && typeof item.owner === "object" ? item.owner._id || item.owner.id : item?.owner;
+  const isOwner = String(ownerId || "") === String(session.user.id || "");
 
   return <AppShell active="Discover" session={session} navigate={navigate} onLogout={onLogout}>
     <button type="button" className="link-btn back" onClick={() => navigate("/items")}>← Back to discover</button>
-    {!item ? <StateBlock title="Item details unavailable"
-      message="Item details will appear when the catalog integration is connected." />
+    {loading ? <StateBlock type="loading" title="Loading item" message="Please wait while we retrieve this listing." />
+      : error || !item ? <StateBlock type="error" title="Unable to load item" message={error || "Item not found."}
+        action={<Button secondary onClick={() => navigate("/items")}>Back to discover</Button>} />
       : <div className="detail-grid">
         {item.imageUrl ? <img className="detail-image" src={item.imageUrl} alt={item.title} />
           : <div className="detail-image detail-placeholder" role="img" aria-label="No item photo provided">
@@ -37,17 +72,21 @@ export default function ItemDetailsPage({ navigate, session, onLogout, item, onB
           <div className="lender"><div className="avatar">{initials(item.owner?.fullName)}</div>
             <div><small>LISTED BY</small><strong>{item.owner?.fullName || "ADNU student"}</strong>
               <p>ADNU community member</p></div></div>
-          <form className="request-box" onSubmit={requestBorrow}>
-            <h2>Request to borrow</h2>
-            {feedback && <Alert type={feedback.type}>{feedback.message}</Alert>}
-            <div className="field"><label htmlFor="borrow-date">Borrow date</label>
-              <input id="borrow-date" type="date" min={localDate(new Date())} value={borrowDate}
-                onChange={(event) => setBorrowDate(event.target.value)} required /></div>
-            <div className="field"><label htmlFor="return-date">Proposed return date</label>
-              <input id="return-date" type="date" min={localDate(addDays(new Date(borrowDate), 1))} value={returnDate}
-                onChange={(event) => setReturnDate(event.target.value)} required /></div>
-            <Button type="submit" className="full">Request to borrow</Button>
-          </form>
+          {isOwner ? <StateBlock title="Your listing" message="You cannot request to borrow an item you listed."
+            action={<Button secondary onClick={() => navigate(`/items/${encodeURIComponent(id)}/edit`)}>Edit listing</Button>} />
+            : <form className="request-box" onSubmit={requestBorrow}>
+              <h2>Request to borrow</h2>
+              {feedback && <Alert type={feedback.type}>{feedback.message}</Alert>}
+              <div className="field"><label htmlFor="borrow-date">Borrow date</label>
+                <input id="borrow-date" type="date" min={localDate(new Date())} value={borrowDate}
+                  onChange={(event) => setBorrowDate(event.target.value)} required /></div>
+              <div className="field"><label htmlFor="return-date">Proposed return date</label>
+                <input id="return-date" type="date" min={localDate(addDays(new Date(borrowDate), 1))} value={returnDate}
+                  onChange={(event) => setReturnDate(event.target.value)} required /></div>
+              <Button type="submit" disabled={busy || item.status !== "AVAILABLE"} className="full">
+                {busy ? "Sending request..." : "Request to borrow"}
+              </Button>
+            </form>}
         </section>
       </div>}
   </AppShell>;

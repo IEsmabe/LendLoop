@@ -12,6 +12,10 @@ function currentPath() {
 export default function App() {
   const [path, setPath] = useState(currentPath);
   const [session, setSessionState] = useState(getSession);
+  const [items, setItems] = useState([]);
+  const [itemsLoading, setItemsLoading] = useState(false);
+  const [itemsError, setItemsError] = useState("");
+  const [searchParams, setSearchParams] = useState(null);
 
   const navigate = useCallback((nextPath) => {
     const destination = new URL(nextPath, window.location.origin);
@@ -38,6 +42,29 @@ export default function App() {
     }
   }, [path, session, navigate]);
 
+  useEffect(() => {
+    if (!session) return undefined;
+    let active = true;
+    async function loadItems() {
+      setItemsLoading(true);
+      setItemsError("");
+      try {
+        const hasFilters = searchParams &&
+          Object.values(searchParams).some((value) => Boolean(value));
+        const result = hasFilters
+          ? await api.searchItems(searchParams)
+          : await api.listItems({ page: 1, limit: 50 });
+        if (active) setItems(result.items || []);
+      } catch (requestError) {
+        if (active) setItemsError(requestError.message || "Unable to load items.");
+      } finally {
+        if (active) setItemsLoading(false);
+      }
+    }
+    void loadItems();
+    return () => { active = false; };
+  }, [session, searchParams]);
+
   const handleSubmit = useCallback((mode, payload) =>
     mode === "register" ? api.register(payload) : api.login(payload), []);
   const handleAuthenticated = useCallback((nextSession) => {
@@ -50,6 +77,7 @@ export default function App() {
     setSessionState(null);
     navigate("/auth");
   }, [navigate]);
+  const handleSearch = useCallback((params) => setSearchParams(params), []);
 
   if (!session) return <AuthPage onSubmit={handleSubmit} onAuthenticated={handleAuthenticated} />;
 
@@ -67,5 +95,6 @@ export default function App() {
     return <ItemDetailsPage navigate={navigate} session={session} onLogout={handleLogout}
       id={decodeURIComponent(detailMatch[1])} />;
   }
-  return <DiscoverPage navigate={navigate} session={session} onLogout={handleLogout} />;
+  return <DiscoverPage navigate={navigate} session={session} onLogout={handleLogout}
+    items={items} loading={itemsLoading} error={itemsError} onSearch={handleSearch} />;
 }
