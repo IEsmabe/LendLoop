@@ -21,32 +21,34 @@
   --font-display: "Manrope", "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
-* { box-sizing: border-box; }
+@layer base {
+  * { box-sizing: border-box; }
 
-html, body { margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; }
 
-body {
-  min-height: 100vh;
-  color: var(--ink);
-  background: var(--cream);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
-}
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    background: var(--cream);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+  }
 
-h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; letter-spacing: -0.02em; }
-p { margin: 0; }
-button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-a { color: var(--green); }
+  h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; letter-spacing: -0.02em; }
+  p { margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--green); }
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-a:focus-visible {
-  outline: 3px solid #b8d1f8;
-  outline-offset: 2px;
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #b8d1f8;
+    outline-offset: 2px;
+  }
 }
 
 /* ---------- App shell ---------- */
@@ -76,7 +78,9 @@ a:focus-visible {
   cursor: pointer;
 }
 
-.brand span { color: var(--green); }
+.brand { border: 0; background: transparent; color: inherit; }
+.brand .brand-word { color: var(--ink); }
+.brand .brand-word span { color: var(--green); }
 
 .brand-mark {
   width: 34px;
@@ -180,6 +184,8 @@ main { margin-left: 240px; min-width: 0; flex: 1; }
   z-index: 20;
   backdrop-filter: blur(10px);
 }
+
+.header-actions { display: flex; align-items: center; gap: 10px; }
 
 .menu-btn, .mobile-brand { display: none; }
 
@@ -365,6 +371,9 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 }
 .results-line strong { color: var(--ink); }
 
+.filter-field { display: flex; align-items: center; gap: 9px; color: var(--muted); }
+.filter-field select { width: auto; min-width: 150px; padding: 8px 10px; font-size: 11px; }
+
 /* ---------- Item cards ---------- */
 
 .items-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
@@ -421,10 +430,14 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .owner small { font-size: 9px; color: var(--muted); }
 
 .view-link {
+  display: flex;
   width: 100%;
   justify-content: space-between;
   padding: 13px 0 0;
   margin-top: auto;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 /* ---------- Item detail ---------- */
@@ -432,8 +445,10 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .back { margin-bottom: 20px; padding: 0; }
 .detail-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 50px; }
 .detail-image { width: 100%; height: 540px; object-fit: cover; border-radius: 18px; background: #e9eeeb; }
+.detail-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); }
 .detail-info { padding-top: 12px; }
 .detail-info h1 { font-size: 36px; margin-bottom: 12px; }
+.detail-price { color: var(--green-dark); font: 800 24px var(--font-display); margin: 18px 0; }
 .detail-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .detail-description { color: var(--muted); line-height: 1.65; font-size: 14px; margin-bottom: 8px; }
 
@@ -469,6 +484,18 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .lender p { color: var(--muted); font-size: 10px; margin: 2px 0 0; }
 
 .request-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.request-box h2 { font-size: 19px; margin-bottom: 18px; }
+.form-card, .osa-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+.listing-form-card { max-width: 720px; }
+.osa-card { background: var(--mint); border-color: #d3e2fb; }
+.osa-card h2 { margin-top: 16px; }
+.osa-card > p { margin-top: 0; line-height: 1.65; }
+.osa-card .field-hint { font-size: 11px; }
+.reputation-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+.reputation-stat { min-height: 90px; padding: 17px 20px; background: #fff; border: 1px solid var(--line); border-radius: 13px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.reputation-stat small { color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.reputation-stat strong { color: var(--green-dark); font: 800 23px var(--font-display); }
+.metric-error { color: var(--muted); font-size: 11px; }
 .limit-note { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px; margin: 14px 0; }
 .limit-note svg { color: var(--green); flex: none; }
 
@@ -597,6 +624,8 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 }
 
 .auth-card .brand { padding: 0 0 24px; justify-content: center; }
+.auth-kicker { text-align: center; margin-bottom: 8px; }
+.auth-title { text-align: center; font-size: 25px; margin-bottom: 24px; }
 .auth-tabs { display: flex; gap: 8px; background: var(--mint); padding: 5px; border-radius: 11px; margin-bottom: 24px; }
 .auth-tabs button {
   flex: 1;

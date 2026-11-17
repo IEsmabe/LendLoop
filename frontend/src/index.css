@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "../assets/lendloop.css";
+
+.detail-placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.detail-price {
+  margin-top: 16px;
+  color: var(--green-dark);
+  font: 800 18px var(--font-display);
+}
+
+.listing-form-card {
+  max-width: 760px;
+}
+
+.listing-form-card form {
+  max-width: 620px;
+}
+
+.reputation-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 24px;
+}
+
+.reputation-stat {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+}
+
+.reputation-stat small {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.reputation-stat strong {
+  font: 800 21px var(--font-display);
+}
+
+.reputation-stat .metric-error {
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.notification .btn {
+  flex: none;
+}
+
+.item-rate {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.item-card-button {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.item-card-button:focus-visible {
+  outline: 3px solid #b8d1f8;
+  outline-offset: -3px;
+}
+
+.form-card .field-error {
+  min-height: 0;
+}
+
+@media (max-width: 680px) {
+  .reputation-summary {
+    grid-template-columns: 1fr;
+  }
+}

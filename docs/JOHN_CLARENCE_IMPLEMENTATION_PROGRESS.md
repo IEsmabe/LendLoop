@@ -21,7 +21,7 @@ John Clarence H. Aguilar's Trello member id: `6ad08c31cce3d9b776ef47c3`.
 | LL-FE-07 | Build notification interface | Frontend | Yes | Yes | ✅ Assigned |
 | LL-FE-09 | Build item reporting interface | Frontend | Yes | Yes | ✅ Assigned |
 | LL-INT-02 | Integrate registration and login | Frontend | Yes | Yes | ✅ Assigned |
-| LL-INT-03 | Integrate item search and borrowing workflows | Frontend | Yes | Yes | ✅ Assigned |
+| LL-INT-03 | Integrate item search and borrowing workflows | Frontend | No | Yes | ✅ Assigned by written responsibility; member-list discrepancy recorded in §3 |
 | LL-INT-05 | Integrate notifications, credit scores, and rewards | Frontend | Yes | Yes | ✅ Assigned |
 | LL-INT-06 | Integrate reporting and OSA referral | Frontend | Yes | Yes | ✅ Assigned |
 | LL-INT-07 | Perform system-wide testing and bug fixing | Frontend / tester | Yes | Yes | ✅ Assigned |
@@ -114,52 +114,47 @@ LL-INT-03's member list contains only Ian (`67bbd261…`), but the written assig
 
 ### 5.1 Architecture decision
 
-The existing frontend convention is standalone HTML pages with inline CSS/JS. John's tasks span several interdependent screens and require reusable components and an API layer, so the implementation adds a small shared asset set under `frontend/assets/` while keeping each screen a standalone HTML page:
+The project is implemented as a **React + Vite application using JavaScript/JSX**, not standalone HTML pages or TypeScript. This follows the requested React stack while keeping changes inside the frontend:
 
 ```
 frontend/
-  assets/lendloop.css   # Figma design tokens + components
-  assets/api.js         # API client (real backend + clearly-labelled mock adapter)
-  assets/ui.js          # shell, icons, validation, renderers, feedback
-  auth.html             # LL-FE-01 / LL-INT-02
-  items.html            # LL-FE-03 / LL-INT-03
-  item-details.html     # LL-FE-04 / LL-INT-03
-  list-item.html        # LL-FE-04
-  notifications.html    # LL-FE-07 / LL-INT-05
-  reports.html          # LL-FE-09 / LL-INT-06
+  index.html                # Vite host document
+  src/
+    App.jsx                 # lightweight client-side route handling
+    api.js                  # API client and opt-in mock adapter
+    components/ui.jsx       # shared shell, controls, item card, metrics
+    pages/
+      AuthPage.jsx          # LL-FE-01 / LL-INT-02
+      DiscoverPage.jsx      # LL-FE-03 / LL-INT-03
+      ItemDetailsPage.jsx   # LL-FE-04 / LL-INT-03
+      ListingPage.jsx       # LL-FE-04
+      NotificationsPage.jsx # LL-FE-07 / LL-INT-05
+      ReportsPage.jsx       # LL-FE-09 / LL-INT-06
+    utils.js                # shared date/format utilities
+  assets/lendloop.css       # Figma-derived responsive visual system
 ```
 
-Mock mode is opt-in (`?mock=1` or `localStorage.ll_mock = "1"`) and is used only for isolated frontend development. Live mode targets the existing Express contracts.
+Mock mode is opt-in (`?mock=1` or `localStorage.ll_mock = "1"`) for isolated frontend development. Live mode targets the existing auth/items/borrow contracts; integrations for notifications, credit/rewards, and reports are wired to expected endpoints but remain backend-blocked pending the corresponding backend tasks.
 
 ### 5.2 Branch plan
 
-Existing convention is plain task IDs (`LL-FE-02`, `LL-BE-04`), so task branches use `LL-FE-01`, `LL-FE-03`, … rather than the prefixed fallback names. Branches are cumulative (each based on the previous), mirroring how the backend branches build on one another. **No branch is merged into `main` or another member's branch.**
-
-| Branch | Task | Contents |
-|---|---|---|
-| `LL-FE-01` | LL-FE-01 | shared assets + `auth.html` |
-| `LL-FE-03` | LL-FE-03 | `items.html` |
-| `LL-FE-04` | LL-FE-04 | `item-details.html`, `list-item.html` |
-| `LL-FE-07` | LL-FE-07 | `notifications.html` |
-| `LL-FE-09` | LL-FE-09 | `reports.html` |
-| `LL-INT-02` | LL-INT-02 | auth API integration refinements |
-| `LL-INT-03` | LL-INT-03 | item/borrow API integration refinements |
-| `LL-INT-05` | LL-INT-05 | notifications/credit/rewards integration (backend-blocked) |
-| `LL-INT-06` | LL-INT-06 | reporting/OSA integration (backend-blocked) |
-| `LL-INT-07` | LL-INT-07 | testing, bug fixes, this document |
+The repository names task branches using their Trello IDs. Existing local branches include `LL-FE-01`, `LL-FE-03`, and the current `LL-FE-04`. The React migration puts shared routing, API, and UI components together with John's assigned screens on `LL-FE-04`; creating task branches that duplicate that complete app would not isolate ownership or reduce conflicts. No other member branch is modified. No push or merge has been performed.
 
 ### 5.3 Implementation order
 
-1. LL-FE-01 → LL-FE-03 → LL-FE-04 → LL-FE-07 → LL-FE-09 (frontend screens).
-2. LL-INT-02 → LL-INT-03 → LL-INT-05 → LL-INT-06 (integration).
-3. LL-INT-07 (testing + docs).
+1. LL-FE-01 and LL-INT-02 (registration/login).
+2. LL-FE-03 and LL-INT-03 (discovery, details, borrowing request).
+3. LL-FE-04 (listing details and create/edit).
+4. LL-FE-07 and LL-INT-05 (notifications and student metrics integration).
+5. LL-FE-09 and LL-INT-06 (student reporting interface/integration).
+6. LL-INT-07 (frontend checks and documentation).
 
 ### 5.4 Testing strategy
 
-- Static syntax checks on all JS assets.
-- Run a local contract mock server (not committed) and exercise each page in a browser.
-- Verify validation, loading, empty, error, and success states.
-- Record real command output; never claim an integration works without a reachable backend.
+- Production bundle: `cd frontend && npm run build`.
+- API workflow test: `cd frontend && npm test` (Node's built-in test runner, opt-in mock adapter).
+- Live backend contracts for auth, item search/listing, and borrowing were checked against the available `LL-BE-03`/`LL-BE-04` branches. No browser automation or live backend is available in this checkout, so no UI/browser or live end-to-end result is claimed.
+- Record real command output; do not claim live end-to-end integration without a reachable backend.
 
 ---
 
@@ -167,22 +162,24 @@ Existing convention is plain task IDs (`LL-FE-02`, `LL-BE-04`), so task branches
 
 | Task | Status | Branch | Notes |
 |---|---|---|---|
-| LL-FE-01 | ✅ Frontend built | `LL-FE-01` | shared assets + `auth.html` |
-| LL-FE-03 | ✅ Frontend built | `LL-FE-03` | `items.html` search/filter/sort |
-| LL-FE-04 | ⏳ Pending | | |
-| LL-FE-07 | ⏳ Pending | | |
-| LL-FE-09 | ⏳ Pending | | |
-| LL-INT-02 | ⏳ Pending | | |
-| LL-INT-03 | ⏳ Pending | | |
-| LL-INT-05 | ⏳ Pending | | backend missing |
-| LL-INT-06 | ⏳ Pending | | backend missing |
-| LL-INT-07 | ⏳ Pending | | |
+| LL-FE-01 | ✅ Implemented | `LL-FE-04` | React registration/login; live API integration uses auth endpoints |
+| LL-FE-03 | ✅ Implemented | `LL-FE-04` | React item discovery, search, filters, sorting |
+| LL-FE-04 | ✅ Implemented | `LL-FE-04` | Item details, borrowing request, create/edit listing |
+| LL-FE-07 | ✅ Implemented | `LL-FE-04` | Notifications and mark-read UI |
+| LL-FE-09 | ✅ Implemented | `LL-FE-04` | Private student report form |
+| LL-INT-02 | ✅ Implemented | `LL-FE-04` | Auth requests, token/session handling |
+| LL-INT-03 | ✅ Implemented | `LL-FE-04` | Search/detail/borrow request integration; member-list omission noted |
+| LL-INT-05 | ⚠️ Frontend wired; backend blocked | `LL-FE-04` | Notification, score, rewards calls; expected contracts need backend confirmation |
+| LL-INT-06 | ⚠️ Frontend wired; backend blocked | `LL-FE-04` | Report submission UI/API call; backend/OSA workflow unavailable |
+| LL-INT-07 | ✅ Frontend checks pass | `LL-FE-04` | Production build and mock API workflow test pass; live/browser E2E is unavailable |
 
 ---
 
 ## 7. Git status
 
-- Current branch: `LL-FE-01` (created from `main`).
+- Current branch: `LL-FE-04`.
+- The React/JavaScript migration, assigned frontend screens, and frontend tests are uncommitted on this branch.
+- The earlier `LL-FE-03` commit is present in branch history; no push or merge has been performed.
 - No merges performed. No other member's branch modified.
 - Push status: pending.
 
