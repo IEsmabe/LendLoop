@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { api, getSession, setSession } from "./api";
 import DiscoverPage from "./pages/DiscoverPage";
 import AuthPage from "./pages/AuthPage";
+import ItemDetailsPage from "./pages/ItemDetailsPage";
+import ListingPage from "./pages/ListingPage";
 
 function currentPath() {
   return `${window.location.pathname}${window.location.search}`;
@@ -51,5 +53,19 @@ export default function App() {
 
   if (!session) return <AuthPage onSubmit={handleSubmit} onAuthenticated={handleAuthenticated} />;
 
+  const pathname = path.split("?")[0];
+  if (pathname === "/items/new") {
+    return <ListingPage navigate={navigate} session={session} onLogout={handleLogout} />;
+  }
+  const editMatch = pathname.match(/^\/items\/([^/?]+)\/edit$/);
+  if (editMatch) {
+    return <ListingPage navigate={navigate} session={session} onLogout={handleLogout}
+      id={decodeURIComponent(editMatch[1])} />;
+  }
+  const detailMatch = pathname.match(/^\/items\/([^/?]+)$/);
+  if (detailMatch && pathname !== "/items") {
+    return <ItemDetailsPage navigate={navigate} session={session} onLogout={handleLogout}
+      id={decodeURIComponent(detailMatch[1])} />;
+  }
   return <DiscoverPage navigate={navigate} session={session} onLogout={handleLogout} />;
 }

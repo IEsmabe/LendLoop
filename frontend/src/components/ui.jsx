@@ -68,6 +68,7 @@ export function AppShell({ active, session, navigate, onLogout, children }) {
         <div className="mobile-brand">LendLoop</div>
         <div className="header-actions">
           <span className="api-badge">{api.useMock ? "MOCK API" : "LIVE API"}</span>
+          <Button onClick={() => go("/items/new")}>List an item</Button>
           <Button secondary onClick={onLogout}>Log out</Button>
         </div>
       </header>
