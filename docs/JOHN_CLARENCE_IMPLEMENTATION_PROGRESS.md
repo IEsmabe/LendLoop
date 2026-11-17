@@ -78,8 +78,8 @@ LL-INT-03's member list contains only Ian (`67bbd261…`), but the written assig
 ## 4. Repository reconnaissance
 
 - `main` is a starter branch (`.gitignore`, `README.md`, `LL-FE-02` placeholder). All real work is on feature branches.
-- Remote branches: `LL-BE-02`, `LL-BE-03`, `LL-BE-04`, `LL-BE-05`, `LL-BE-06`, `LL-BE-07`, `LL-FE-02`, `LL-FE-05`, `main`.
-- No `LL-INT-01` scaffold exists yet, so there is **no React/Vite project skeleton**. Existing frontend deliverables are standalone HTML files (`LL-FE-02.html`, `LL-FE-05 copy.html`) with inline CSS/JS.
+- The original starter code had no React/Vite scaffold. The current `LL-FE-04` branch contains the React/Vite frontend under `frontend/src/`; other developers' branches remain untouched.
+- Remote branches verified during this audit: `LL-BE-02` through `LL-BE-07`, `LL-FE-02`, `LL-FE-04`, `LL-FE-05`, and `main`. No remote `LL-FE-01`, `LL-FE-03`, `LL-FE-07`, `LL-FE-09`, or `LL-INT-*` branches were found.
 - Backend is Node/Express + Mongoose + JWT + bcrypt + nodemailer. Branches are divergent (`server/` vs `Backend/`), so the integrator must reconcile them.
 
 ### 4.1 Existing API contracts used by the frontend
@@ -114,7 +114,7 @@ LL-INT-03's member list contains only Ian (`67bbd261…`), but the written assig
 
 ### 5.1 Architecture decision
 
-The project is implemented as a **React + Vite application using JavaScript/JSX**, not standalone HTML pages or TypeScript. This follows the requested React stack while keeping changes inside the frontend:
+The project is implemented as a **React + Vite application using JavaScript/JSX**, not standalone HTML pages. It has reusable components and a centralized API module. This differs from the current governance target of **TypeScript and React Router**: no TypeScript files or React Router dependency are present, and `App.jsx` uses custom History API routing. This deviation is recorded for alignment; no architecture migration was made during this audit.
 
 ```
 frontend/
@@ -134,7 +134,7 @@ frontend/
   assets/lendloop.css       # Figma-derived responsive visual system
 ```
 
-Mock mode is opt-in (`?mock=1` or `localStorage.ll_mock = "1"`) for isolated frontend development. Live mode targets the existing auth/items/borrow contracts; integrations for notifications, credit/rewards, and reports are wired to expected endpoints but remain backend-blocked pending the corresponding backend tasks.
+Mock mode is opt-in (`?mock=1` or `localStorage.ll_mock = "1"`) for isolated frontend development. Live mode targets the existing auth/items/borrow contracts. The notification, credit/rewards, and report route strings in `frontend/src/api.js` are assumptions only; no matching routes were found in the inspected remote backend branches, so they are not verified live integrations.
 
 ### 5.2 Branch plan
 
@@ -154,7 +154,8 @@ The repository names task branches using their Trello IDs. Existing local branch
 - Production bundle: `cd frontend && npm run build`.
 - API workflow test: `cd frontend && npm test` (Node's built-in test runner, opt-in mock adapter).
 - Live backend contracts for auth, item search/listing, and borrowing were checked against the available `LL-BE-03`/`LL-BE-04` branches. No browser automation or live backend is available in this checkout, so no UI/browser or live end-to-end result is claimed.
-- Record real command output; do not claim live end-to-end integration without a reachable backend.
+- Audit rerun on 2026-11-17: `npm test` passed (1 test); `npm run build` passed. These checks cover the API mock flow and production compilation, not rendered UI or live service behavior.
+- Do not claim live end-to-end integration without a reachable backend.
 
 ---
 
@@ -162,16 +163,16 @@ The repository names task branches using their Trello IDs. Existing local branch
 
 | Task | Status | Branch | Notes |
 |---|---|---|---|
-| LL-FE-01 | ✅ Implemented | `LL-FE-04` | React registration/login; live API integration uses auth endpoints |
-| LL-FE-03 | ✅ Implemented | `LL-FE-04` | React item discovery, search, filters, sorting |
-| LL-FE-04 | ✅ Implemented | `LL-FE-04` | Item details, borrowing request, create/edit listing |
-| LL-FE-07 | ✅ Implemented | `LL-FE-04` | Notifications and mark-read UI |
-| LL-FE-09 | ✅ Implemented | `LL-FE-04` | Private student report form |
-| LL-INT-02 | ✅ Implemented | `LL-FE-04` | Auth requests, token/session handling |
-| LL-INT-03 | ✅ Implemented | `LL-FE-04` | Search/detail/borrow request integration; member-list omission noted |
-| LL-INT-05 | ⚠️ Frontend wired; backend blocked | `LL-FE-04` | Notification, score, rewards calls; expected contracts need backend confirmation |
-| LL-INT-06 | ⚠️ Frontend wired; backend blocked | `LL-FE-04` | Report submission UI/API call; backend/OSA workflow unavailable |
-| LL-INT-07 | ✅ Frontend checks pass | `LL-FE-04` | Production build and mock API workflow test pass; live/browser E2E is unavailable |
+| LL-FE-01 | IMPLEMENTED — NOT TESTED | `LL-FE-04` | Auth page and API mock covered; rendered form has not been browser-tested |
+| LL-FE-03 | IMPLEMENTED — NOT TESTED | `LL-FE-04` | Discovery/search/filter/sort page exists; UI and live item APIs not exercised |
+| LL-FE-04 | IMPLEMENTED — NOT TESTED | `LL-FE-04` | Details and create/edit forms exist; rendered UI not browser-tested |
+| LL-FE-07 | IMPLEMENTED — NOT TESTED | `LL-FE-04` | Notification page and mock API paths exist; real notification service is unavailable |
+| LL-FE-09 | IMPLEMENTED — NOT TESTED | `LL-FE-04` | Report form exists; rendered UI and private handling are not verified |
+| LL-INT-02 | IN PROGRESS | `LL-FE-04` | Mock auth flow tested; logout does not clear App's in-memory session state (see §8) |
+| LL-INT-03 | TESTED — AWAITING BACKEND | `LL-FE-04` | Mock API flow passes and available source contracts match; no live server/UI E2E |
+| LL-INT-05 | BLOCKED BY DEPENDENCY | `LL-FE-04` | Notification/score/rewards paths are unverified assumptions; backend routes unavailable |
+| LL-INT-06 | BLOCKED BY DEPENDENCY | `LL-FE-04` | `/api/reports` and OSA workflow are unverified; reporting backend unavailable |
+| LL-INT-07 | IN PROGRESS | `LL-FE-04` | One mock API workflow test and build pass; full system acceptance/E2E not performed |
 
 ---
 
@@ -180,13 +181,17 @@ The repository names task branches using their Trello IDs. Existing local branch
 - Current branch: `LL-FE-04`.
 - React/JavaScript migration, assigned frontend screens, and frontend tests are committed as `8a337d6` on this branch.
 - `LL-FE-04` is pushed to `origin/LL-FE-04`. Earlier `LL-FE-01` and `LL-FE-03` HTML commits remain local and unpushed because the React migration supersedes those standalone pages.
-- No merges performed. No other member's branch modified.
+- Worktree was clean before this documentation-only audit update. Only `LL-FE-04` is synchronized with a remote John task branch; `LL-FE-01` (`60f032d`) and `LL-FE-03` (`0356dd4`) are local-only historical branches. The FE-04 linearly contains those commits.
+- No task branch is merged into `main`; no other member's branch was modified.
 - Push status: `LL-FE-04` published; no PR or merge created.
 
 ---
 
 ## 8. Blockers
 
-1. **LL-INT-05 / LL-INT-06 cannot be fully integrated yet** — the notification, credit-score, rewards, and reporting backends (LL-BE-08…11) do not exist on any remote branch. Frontend integration will be implemented against the documented expected contract and clearly flagged as awaiting backend.
+1. **LL-INT-05 / LL-INT-06 are blocked** — notification, credit-score, rewards, and reporting backend routes are not present in the inspected remote backend branches (which currently stop at LL-BE-07). The frontend currently contains assumed route strings; confirm contracts with the integrator/backend owners before claiming live integration.
 2. **LL-INT-04 assignment discrepancy** — excluded pending clarification.
 3. **Backend branches are divergent** (`server/` vs `Backend/`); the integrator must reconcile them before end-to-end tests can run against a single backend.
+4. **Authentication logout state bug** — the shell clears local storage but not the `session` state owned by `App`, so navigation redirects the user back to the signed-in area. LL-INT-02 acceptance is not met until fixed.
+5. **Unverified API/privacy assumptions** — notification/score/rewards/report paths have no matching routes in the inspected remote backend branches. The report page also claims report details are not shown to other students, which cannot be verified without the reporting backend.
+6. **Presentation and architecture follow-ups** — real items without `imageUrl` receive unrelated stock photos; some component CSS is duplicated between `src/index.css` and `assets/lendloop.css`; current governance expects TypeScript/React Router, while this implementation is JavaScript with custom routing.
