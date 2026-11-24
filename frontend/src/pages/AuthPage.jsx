@@ -22,10 +22,7 @@ export default function AuthPage({ onSubmit, onAuthenticated }) {
     }
     if (mode === "register" && fullName.trim().length < 2) return setError("Enter your full name.");
     if (mode === "register" && password !== confirmPassword) return setError("Passwords do not match.");
-
-    if (!onSubmit) {
-      return setError("Authentication is not connected yet.");
-    }
+    if (!onSubmit) return setError("Authentication is not connected yet.");
 
     setBusy(true);
     try {
@@ -37,15 +34,20 @@ export default function AuthPage({ onSubmit, onAuthenticated }) {
         setConfirmPassword("");
       } else {
         const result = await onSubmit("login", { email: email.trim(), password });
-        if (!result.token || !result.user) throw new Error("The API returned an incomplete sign-in response.");
-        const nextSession = { token: result.token, user: result.user };
+        if (!result.token || !result.user) throw new Error("The server returned an incomplete sign-in response. Please try again.");
         if (!onAuthenticated) throw new Error("Authentication is not connected yet.");
-        onAuthenticated(nextSession);
+        onAuthenticated({ token: result.token, user: result.user });
       }
     } catch (requestError) {
-      setError(requestError.code === "EMAIL_NOT_VERIFIED"
-        ? "Verify your university email before logging in."
-        : requestError.message || "Unable to complete your request.");
+      if (requestError.code === "EMAIL_NOT_VERIFIED") {
+        setError("Verify your university email before logging in.");
+      } else if (requestError.status === 401) {
+        setError("Incorrect email or password. Please try again.");
+      } else if (requestError.status === 409) {
+        setError(requestError.message || "An account with this email already exists.");
+      } else {
+        setError(requestError.message || "Unable to complete your request. Please try again.");
+      }
     } finally {
       setBusy(false);
     }
