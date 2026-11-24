@@ -90,3 +90,118 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.borrow-page-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.borrow-section {
+  margin: 28px 0 36px;
+}
+.borrow-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.borrow-section-heading h2 {
+  margin: 0;
+  font: 800 21px var(--font-display);
+}
+.borrow-section-heading > span {
+  display: inline-grid;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  place-items: center;
+  border-radius: 99px;
+  background: var(--line);
+  font-size: 12px;
+  font-weight: 800;
+}
+.borrow-section-help {
+  margin: 6px 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.borrow-request-list {
+  display: grid;
+  gap: 12px;
+}
+.borrow-request-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.borrow-request-main {
+  min-width: 0;
+  flex: 1;
+}
+.borrow-request-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.borrow-request-category {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.borrow-status {
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: #f0f1f3;
+  color: #555;
+  font-size: 11px;
+  font-weight: 800;
+}
+.borrow-status.pending { background: #fff3d6; color: #805900; }
+.borrow-status.approved { background: #e3f5e9; color: #176b35; }
+.borrow-status.rejected, .borrow-status.cancelled { background: #fce8e8; color: #a32e2e; }
+.borrow-request-card h3 {
+  margin: 0 0 5px;
+  font: 800 18px var(--font-display);
+}
+.borrow-person {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.borrow-person strong { color: var(--ink); }
+.borrow-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 15px;
+}
+.borrow-dates span { display: grid; gap: 3px; }
+.borrow-dates small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.borrow-dates strong { font-size: 13px; }
+.borrow-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 142px;
+}
+@media (max-width: 680px) {
+  .borrow-request-card { align-items: stretch; flex-direction: column; }
+  .borrow-actions { flex-direction: row; min-width: 0; }
+  .borrow-actions .btn { flex: 1; }
+  .borrow-page-actions { justify-content: stretch; }
+  .borrow-page-actions .btn { flex: 1; }
+}
