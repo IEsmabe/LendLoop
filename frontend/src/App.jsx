@@ -4,6 +4,7 @@ import ProfilePage from "./pages/ProfilePage";
 import DiscoverPage from "./pages/DiscoverPage";
 import ItemDetailsPage from "./pages/ItemDetailsPage";
 import ListingPage from "./pages/ListingPage";
+import BorrowRequestsPage from "./pages/BorrowRequestsPage";
 import { api } from "./api";
 
 const SESSION_KEY = "lendloop_session";
@@ -139,6 +140,7 @@ export default function App() {
   if (!session) return <AuthPage onSubmit={handleAuthSubmit} onAuthenticated={handleAuthenticated} />;
 
   if (path === "/profile") return <ProfilePage user={session.user} onLogout={handleLogout} />;
+  if (path === "/requests") return <BorrowRequestsPage navigate={navigate} session={session} onLogout={handleLogout} />;
   if (path === "/items/new") return <ListingPage navigate={navigate} session={session} onLogout={handleLogout} onSave={saveListing} />;
 
   const detailMatch = path.match(/^\/items\/([^/]+)$/);
