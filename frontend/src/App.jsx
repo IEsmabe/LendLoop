@@ -1,77 +1,136 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AuthPage from "./pages/AuthPage";
 import ProfilePage from "./pages/ProfilePage";
+import DiscoverPage from "./pages/DiscoverPage";
+import ItemDetailsPage from "./pages/ItemDetailsPage";
+import ListingPage from "./pages/ListingPage";
+import { api } from "./api";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "";
-
-async function sendAuthRequest(endpoint, payload) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/${endpoint}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    const error = new Error(data.message || "The request could not be completed.");
-    error.code = data.code;
-    throw error;
-  }
-
-  return data;
+const SESSION_KEY = "lendloop_session";
+function readSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
+  catch { localStorage.removeItem(SESSION_KEY); return null; }
 }
+function currentPath() { return window.location.pathname; }
 
 export default function App() {
-  const [session, setSession] = useState(null);
-  const isVerificationRoute = window.location.pathname === "/verify-email";
-  const [verification, setVerification] = useState({
-    status: "checking",
-    message: "Verifying your university email..."
-  });
-  const verificationStarted = useRef(false);
+  const [path, setPath] = useState(currentPath);
+  const [session, setSession] = useState(readSession);
+  const [items, setItems] = useState([]);
+  const [itemsLoading, setItemsLoading] = useState(false);
+  const [itemsError, setItemsError] = useState("");
+  const [activeItem, setActiveItem] = useState(null);
+  const [itemLoading, setItemLoading] = useState(false);
+  const [itemError, setItemError] = useState("");
+  const isVerificationRoute = path === "/verify-email";
+
+  const navigate = useCallback((nextPath) => {
+    window.history.pushState({}, "", nextPath);
+    setPath(currentPath());
+  }, []);
 
   useEffect(() => {
-    if (!isVerificationRoute || verificationStarted.current) return;
-    verificationStarted.current = true;
+    const onPopState = () => setPath(currentPath());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
-    const token = new URLSearchParams(window.location.search).get("token");
-    if (!token) {
-      setVerification({ status: "error", message: "The verification link is missing its token." });
-      return;
-    }
+  useEffect(() => {
+    if (isVerificationRoute) return;
+    if (!session && path !== "/") navigate("/");
+    if (session && (path === "/" || path === "/auth")) navigate("/items");
+  }, [path, session, isVerificationRoute, navigate]);
 
-    sendAuthRequest("verify-email", { token })
-      .then((data) => setVerification({ status: "success", message: data.message }))
-      .catch((error) => setVerification({ status: "error", message: error.message }));
-  }, [isVerificationRoute]);
+  const handleAuthSubmit = useCallback(async (mode, payload) => {
+    return mode === "register" ? api.register(payload) : api.login(payload);
+  }, []);
 
-  async function handleAuthSubmit(action, formData) {
-    if (action === "register") return sendAuthRequest("register", formData);
-    if (action === "login") return sendAuthRequest("login", formData);
-    throw new Error("Unsupported authentication action.");
+  const handleAuthenticated = useCallback((nextSession) => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
+    setSession(nextSession);
+    navigate("/items");
+  }, [navigate]);
+
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem(SESSION_KEY);
+    setSession(null);
+    setItems([]);
+    navigate("/");
+  }, [navigate]);
+
+  const loadItems = useCallback(async (filters = {}) => {
+    if (!session?.token) return;
+    setItemsLoading(true); setItemsError("");
+    try {
+      const data = await api.searchItems(session.token, filters);
+      setItems(data.items || []);
+    } catch (error) {
+      setItemsError(error.message);
+      setItems([]);
+    } finally { setItemsLoading(false); }
+  }, [session]);
+
+  useEffect(() => {
+    if (session && (path === "/items" || path === "/")) loadItems();
+  }, [session, path, loadItems]);
+
+  useEffect(() => {
+    const match = path.match(/^\/items\/([^/]+)$/);
+    if (!session || !match) { setActiveItem(null); return; }
+    let cancelled = false;
+    setItemLoading(true); setItemError(""); setActiveItem(null);
+    api.getItem(session.token, decodeURIComponent(match[1]))
+      .then(data => { if (!cancelled) setActiveItem(data.item); })
+      .catch(error => { if (!cancelled) setItemError(error.message); })
+      .finally(() => { if (!cancelled) setItemLoading(false); });
+    return () => { cancelled = true; };
+  }, [path, session]);
+
+  async function saveListing(payload) {
+    const result = await api.createItem(session.token, payload);
+    await loadItems();
+    return result;
+  }
+
+  async function borrowItem(payload) {
+    return api.createBorrowRequest(session.token, payload);
   }
 
   if (isVerificationRoute) {
-    return (
-      <main className="auth-shell">
-        <section className="auth-card" aria-live="polite">
-          <div className="brand"><div className="brand-mark">L</div><div className="brand-word">Lend<span>Loop</span></div></div>
-          <h1 className="auth-title">Email verification</h1>
-          <p>{verification.message}</p>
-          {verification.status !== "checking" && (
-            <button className="btn full" type="button" onClick={() => window.location.assign("/")}>
-              Return to login
-            </button>
-          )}
-        </section>
-      </main>
-    );
+    const token = new URLSearchParams(window.location.search).get("token");
+    return <main className="auth-shell"><section className="auth-card">
+      <div className="brand"><div className="brand-mark">L</div><div className="brand-word">Lend<span>Loop</span></div></div>
+      <h1 className="auth-title">Email verification</h1>
+      {!token ? <p>The verification link is missing its token.</p> :
+        <VerificationMessage token={token} onReturn={() => navigate("/")} />}
+    </section></main>;
   }
 
-  if (!session) {
-    return <AuthPage onSubmit={handleAuthSubmit} onAuthenticated={setSession} />;
+  if (!session) return <AuthPage onSubmit={handleAuthSubmit} onAuthenticated={handleAuthenticated} />;
+
+  if (path === "/profile") return <ProfilePage user={session.user} onLogout={handleLogout} />;
+  if (path === "/items/new") return <ListingPage navigate={navigate} session={session} onLogout={handleLogout} onSave={saveListing} />;
+
+  const detailMatch = path.match(/^\/items\/([^/]+)$/);
+  if (detailMatch && path !== "/items") {
+    return <ItemDetailsPage navigate={navigate} session={session} onLogout={handleLogout}
+      item={activeItem} loading={itemLoading} error={itemError} onBorrow={borrowItem} />;
   }
 
-  return <ProfilePage user={session.user} onLogout={() => setSession(null)} />;
+  return <DiscoverPage navigate={navigate} session={session} onLogout={handleLogout}
+    items={items} loading={itemsLoading} error={itemsError} onSearch={loadItems} />;
+}
+
+function VerificationMessage({ token, onReturn }) {
+  const [message, setMessage] = useState("Verifying your university email...");
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    api.verifyEmail(token).then(result => {
+      if (mounted) setMessage(result.message || "Email successfully verified. You can now log in.");
+    }).catch(error => { if (mounted) setMessage(error.message); })
+      .finally(() => { if (mounted) setDone(true); });
+    return () => { mounted = false; };
+  }, [token]);
+  return <><p aria-live="polite">{message}</p>{done && <button className="btn full" type="button" onClick={onReturn}>Return to login</button>}</>;
 }
