@@ -87,5 +87,6 @@ export const api = {
   createItem: (token, payload) => request("/api/items", { method: "POST", body: payload, token }),
   updateItem: (token, id, payload) => request(`/api/items/${encodeURIComponent(id)}`, { method: "PATCH", body: payload, token }),
   createBorrowRequest: (token, payload) => request("/api/borrow-requests", { method: "POST", body: payload, token }),
-  getBorrowRequests: (token) => request("/api/borrow-requests", { token })
+  getBorrowRequests: (token) => request("/api/borrow-requests", { token }),
+  updateBorrowRequestStatus: (token, requestId, status) => request(`/api/borrow-requests/${encodeURIComponent(requestId)}/status`, { method: "PATCH", body: { status }, token })
 };
