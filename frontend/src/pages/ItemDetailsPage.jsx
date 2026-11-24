@@ -5,7 +5,7 @@ function localDate(date) {
   const year = date.getFullYear(), month = String(date.getMonth() + 1).padStart(2, "0"), day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
-export default function ItemDetailsPage({ navigate, session, onLogout, item, loading, error, onBorrow }) {
+export default function ItemDetailsPage({ navigate, session, onLogout, item, loading, error, onRetry, onBorrow }) {
   const today = localDate(new Date());
   const tomorrow = localDate(new Date(Date.now() + 86400000));
   const [borrowDate, setBorrowDate] = useState(today);
@@ -21,14 +21,15 @@ export default function ItemDetailsPage({ navigate, session, onLogout, item, loa
       const result = await onBorrow({ itemId: item._id, borrowDate, returnDate });
       setFeedback({ type: "success", message: result.message || "Borrowing request submitted." });
     } catch (err) {
-      setFeedback({ type: "error", message: err.message });
+      setFeedback({ type: "error", message: err.message || "Unable to submit your borrowing request. Please try again." });
     } finally { setBusy(false); }
   }
 
   return <AppShell active="Discover" session={session} navigate={navigate} onLogout={onLogout}>
     <button type="button" className="link-btn back" onClick={() => navigate("/items")}>← Back to discover</button>
     {loading ? <StateBlock type="loading" title="Loading item" message="Retrieving item details." />
-      : error || !item ? <StateBlock type="error" title="Item unavailable" message={error || "This item could not be found."} />
+      : error || !item ? <StateBlock type="error" title="Item unavailable" message={error || "This item could not be found."}
+          action={onRetry ? <Button secondary onClick={onRetry}>Try again</Button> : null} />
       : <div className="detail-grid">
         {item.imageUrl ? <img className="detail-image" src={item.imageUrl} alt={item.title} />
           : <div className="detail-image detail-placeholder" role="img" aria-label="No item photo provided"><Icon name="camera" size={42} /><span>No photo provided</span></div>}
