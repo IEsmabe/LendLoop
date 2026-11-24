@@ -22,6 +22,7 @@ export default function App() {
   const [activeItem, setActiveItem] = useState(null);
   const [itemLoading, setItemLoading] = useState(false);
   const [itemError, setItemError] = useState("");
+  const [itemReload, setItemReload] = useState(0);
   const isVerificationRoute = path === "/verify-email";
 
   const navigate = useCallback((nextPath) => {
@@ -34,6 +35,20 @@ export default function App() {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem(SESSION_KEY);
+    setSession(null);
+    setItems([]);
+    setActiveItem(null);
+    navigate("/");
+  }, [navigate]);
+
+  useEffect(() => {
+    const onSessionExpired = () => handleLogout();
+    window.addEventListener("lendloop:session-expired", onSessionExpired);
+    return () => window.removeEventListener("lendloop:session-expired", onSessionExpired);
+  }, [handleLogout]);
 
   useEffect(() => {
     if (isVerificationRoute) return;
@@ -51,23 +66,19 @@ export default function App() {
     navigate("/items");
   }, [navigate]);
 
-  const handleLogout = useCallback(() => {
-    localStorage.removeItem(SESSION_KEY);
-    setSession(null);
-    setItems([]);
-    navigate("/");
-  }, [navigate]);
-
   const loadItems = useCallback(async (filters = {}) => {
     if (!session?.token) return;
-    setItemsLoading(true); setItemsError("");
+    setItemsLoading(true);
+    setItemsError("");
     try {
       const data = await api.searchItems(session.token, filters);
-      setItems(data.items || []);
+      setItems(Array.isArray(data.items) ? data.items : []);
     } catch (error) {
-      setItemsError(error.message);
+      setItemsError(error.message || "Unable to load listings. Please try again.");
       setItems([]);
-    } finally { setItemsLoading(false); }
+    } finally {
+      setItemsLoading(false);
+    }
   }, [session]);
 
   useEffect(() => {
@@ -76,15 +87,34 @@ export default function App() {
 
   useEffect(() => {
     const match = path.match(/^\/items\/([^/]+)$/);
-    if (!session || !match) { setActiveItem(null); return; }
+    if (!session || !match) {
+      setActiveItem(null);
+      setItemError("");
+      return;
+    }
     let cancelled = false;
-    setItemLoading(true); setItemError(""); setActiveItem(null);
-    api.getItem(session.token, decodeURIComponent(match[1]))
-      .then(data => { if (!cancelled) setActiveItem(data.item); })
-      .catch(error => { if (!cancelled) setItemError(error.message); })
+    setItemLoading(true);
+    setItemError("");
+    setActiveItem(null);
+    let itemId;
+    try {
+      itemId = decodeURIComponent(match[1]);
+    } catch {
+      setItemError("This item link is invalid.");
+      setItemLoading(false);
+      return;
+    }
+    api.getItem(session.token, itemId)
+      .then(data => {
+        if (!cancelled) {
+          if (!data.item) setItemError("The item could not be found.");
+          else setActiveItem(data.item);
+        }
+      })
+      .catch(error => { if (!cancelled) setItemError(error.message || "Unable to load this item."); })
       .finally(() => { if (!cancelled) setItemLoading(false); });
     return () => { cancelled = true; };
-  }, [path, session]);
+  }, [path, session, itemReload]);
 
   async function saveListing(payload) {
     const result = await api.createItem(session.token, payload);
@@ -114,7 +144,8 @@ export default function App() {
   const detailMatch = path.match(/^\/items\/([^/]+)$/);
   if (detailMatch && path !== "/items") {
     return <ItemDetailsPage navigate={navigate} session={session} onLogout={handleLogout}
-      item={activeItem} loading={itemLoading} error={itemError} onBorrow={borrowItem} />;
+      item={activeItem} loading={itemLoading} error={itemError}
+      onRetry={() => setItemReload(value => value + 1)} onBorrow={borrowItem} />;
   }
 
   return <DiscoverPage navigate={navigate} session={session} onLogout={handleLogout}
@@ -128,7 +159,7 @@ function VerificationMessage({ token, onReturn }) {
     let mounted = true;
     api.verifyEmail(token).then(result => {
       if (mounted) setMessage(result.message || "Email successfully verified. You can now log in.");
-    }).catch(error => { if (mounted) setMessage(error.message); })
+    }).catch(error => { if (mounted) setMessage(error.message || "Email verification failed. Please try again."); })
       .finally(() => { if (mounted) setDone(true); });
     return () => { mounted = false; };
   }, [token]);
