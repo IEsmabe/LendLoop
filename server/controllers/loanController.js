@@ -1,4 +1,3 @@
-const mongoose = require("mongoose");
 const loanService = require("../services/loanService");
 
 const validatePagination = (req, res) => {
@@ -79,12 +78,6 @@ const getLoanById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: "Invalid loan ID."
-      });
-    }
-
     const loan = await loanService.getLoanById(
       id,
       req.user.id
@@ -113,12 +106,6 @@ const getLoanById = async (req, res) => {
 const markAsReturned = async (req, res) => {
   try {
     const { id } = req.params;
-
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: "Invalid loan ID."
-      });
-    }
 
     const loan = await loanService.markLoanAsReturned(
       id,

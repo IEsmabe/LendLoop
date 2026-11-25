@@ -4,6 +4,14 @@ const Item = require("../models/Item");
 const Loan = require("../models/Loan");
 const notificationService = require("./notificationService");
 
+const validateObjectId = (id) => {
+  if (!mongoose.isValidObjectId(id)) {
+    const error = new Error("Invalid borrowing request ID.");
+    error.statusCode = 400;
+    throw error;
+  }
+};
+
 const createBorrowRequest = async ({
   borrowerId,
   itemId,
@@ -11,6 +19,8 @@ const createBorrowRequest = async ({
   endDate,
   message
 }) => {
+  validateObjectId(id);
+  
   const item = await Item.findOne({
     _id: itemId,
     status: "AVAILABLE"
@@ -163,6 +173,8 @@ const getReceivedRequests = async (userId, page, limit) => {
 };
 
 const getBorrowRequestById = async (id, userId) => {
+  validateObjectId(id);
+  
   return await BorrowRequest.findOne({
     _id: id,
     $or: [
@@ -176,6 +188,8 @@ const getBorrowRequestById = async (id, userId) => {
 };
 
 const approveBorrowRequest = async (requestId, ownerId) => {
+  validateObjectId(id);
+  
   const session = await mongoose.startSession();
 
   let approvedRequest;
@@ -270,6 +284,8 @@ const approveBorrowRequest = async (requestId, ownerId) => {
 };
 
 const rejectBorrowRequest = async (requestId, ownerId) => {
+  validateObjectId(id);
+  
   const request = await BorrowRequest.findOneAndUpdate(
     {
       _id: requestId,
@@ -315,6 +331,8 @@ const rejectBorrowRequest = async (requestId, ownerId) => {
 };
 
 const cancelBorrowRequest = async (requestId, borrowerId) => {
+  validateObjectId(id);
+  
   const request = await BorrowRequest.findOneAndUpdate(
     {
       _id: requestId,

@@ -1,6 +1,15 @@
+const mongoose = require("mongoose");
 const Loan = require("../models/Loan");
 const Item = require("../models/Item");
 const notificationService = require("./notificationService");
+
+const validateObjectId = (id) => {
+  if (!mongoose.isValidObjectId(id)) {
+    const error = new Error("Invalid loan ID.");
+    error.statusCode = 400;
+    throw error;
+  }
+};
 
 // Get borrower's loans
 const getMyLoans = async (userId, page, limit) => {
@@ -58,6 +67,8 @@ const getOwnerLoans = async (userId, page, limit) => {
 };
 
 const getLoanById = async (loanId, userId) => {
+  validateObjectId(loanId);
+  
   return await Loan.findOne({
     _id: loanId,
     $or: [
@@ -73,6 +84,8 @@ const getLoanById = async (loanId, userId) => {
 
 // Confirm item return
 const markLoanAsReturned = async (loanId, ownerId) => {
+  validateObjectId(loanId);
+  
   const loan = await Loan.findOneAndUpdate(
     {
       _id: loanId,

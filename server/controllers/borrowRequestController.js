@@ -1,4 +1,3 @@
-const mongoose = require("mongoose");
 const borrowRequestService = require("../services/borrowRequestService");
 
 const validatePagination = (req, res) => {
@@ -31,12 +30,9 @@ const createRequest = async (req, res) => {
       message
     } = req.body;
 
-    if (
-      typeof itemId !== "string" ||
-      !mongoose.isValidObjectId(itemId)
-    ) {
+    if (typeof itemId !== "string" || !itemId.trim()) {
       return res.status(400).json({
-        message: "Valid item ID is required."
+        message: "Item ID is required."
       });
     }
 
@@ -141,17 +137,9 @@ const getReceivedRequests = async (req, res) => {
 
 const getRequestById = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: "Invalid borrowing request ID."
-      });
-    }
-
     const request =
       await borrowRequestService.getBorrowRequestById(
-        id,
+        req.params.id,
         req.user.id
       );
 
@@ -167,7 +155,13 @@ const getRequestById = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Get request error:", error);
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({
+        message: error.message
+      });
+    }
+
+    console.error(error);
 
     return res.status(500).json({
       message: "Unable to retrieve borrowing request."
@@ -178,12 +172,6 @@ const getRequestById = async (req, res) => {
 const approveRequest = async (req, res) => {
   try {
     const { id } = req.params;
-
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: "Invalid borrowing request ID."
-      });
-    }
 
     const result =
       await borrowRequestService.approveBorrowRequest(
@@ -216,12 +204,6 @@ const rejectRequest = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: "Invalid borrowing request ID."
-      });
-    }
-
     const request =
       await borrowRequestService.rejectBorrowRequest(
         id,
@@ -251,12 +233,6 @@ const rejectRequest = async (req, res) => {
 const cancelRequest = async (req, res) => {
   try {
     const { id } = req.params;
-
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: "Invalid borrowing request ID."
-      });
-    }
 
     const request =
       await borrowRequestService.cancelBorrowRequest(
