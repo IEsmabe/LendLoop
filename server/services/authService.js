@@ -15,17 +15,14 @@ const transporter = nodemailer.createTransport({
   }
 });
 
-// Generate verification token
 const generateToken = () => {
   return crypto.randomBytes(32).toString("hex");
 };
 
-// Hash verification token
 const hashToken = (token) => {
   return crypto.createHash("sha256").update(token).digest("hex");
 };
 
-// Send verification email
 const sendVerificationEmail = async (email, token) => {
   const verificationLink = `${process.env.CLIENT_URL}/verify-email?token=${token}`;
 

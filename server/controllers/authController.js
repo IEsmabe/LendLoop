@@ -6,7 +6,6 @@ const {
   getUserById
 } = require("../services/authServices");
 
-// Register
 const register = async (req, res) => {
   try {
     const { fullName, email, password } = req.body;
@@ -78,7 +77,6 @@ const register = async (req, res) => {
   }
 };
 
-// Verify Email
 const verifyEmail = async (req, res) => {
   try {
     const { token } = req.body;
@@ -107,7 +105,6 @@ const verifyEmail = async (req, res) => {
   }
 };
 
-// Resend Verification
 const resendVerification = async (req, res) => {
   try {
     const { email } = req.body;
@@ -129,7 +126,6 @@ const resendVerification = async (req, res) => {
   }
 };
 
-// Login
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -172,7 +168,6 @@ const login = async (req, res) => {
   }
 };
 
-// Get Current User
 const getMe = async (req, res) => {
   try {
     const user = await getUserById(req.user.id);

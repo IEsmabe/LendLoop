@@ -1,7 +1,5 @@
-
 const express = require("express");
 const router = express.Router();
-
 const protect = require("../middleware/authMiddleware");
 
 const {
@@ -27,16 +25,13 @@ const requireStudent = (req, res, next) => {
 // All item routes require authentication
 router.use(protect);
 
-// Search available items
 router.get("/search", searchItems);
 
-// Retrieve all available items
 router.get("/", getItems);
 
 // Create a listing
 router.post("/", requireStudent, createItem);
 
-// Retrieve an individual item
 router.get("/:id", getItemById);
 
 // Update an owned listing

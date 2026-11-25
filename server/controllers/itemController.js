@@ -1,8 +1,5 @@
+const itemService = require("../services/itemService");
 
-const mongoose = require("mongoose");
-const Item = require("../models/Item");
-
-// Allowed item fields
 const allowedConditions = [
   "NEW",
   "LIKE_NEW",
@@ -58,7 +55,7 @@ const createItem = async (req, res) => {
       });
     }
 
-    const item = await Item.create({
+    const item = await itemService.createItem({
       owner: req.user.id,
       title: title.trim(),
       description: description.trim(),
@@ -98,31 +95,14 @@ const getItems = async (req, res) => {
       });
     }
 
-    const skip = (page - 1) * limit;
-
-    const filter = {
-      status: "AVAILABLE"
-    };
-
-    const [items, totalItems] = await Promise.all([
-      Item.find(filter)
-        .populate("owner", "fullName")
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit),
-
-      Item.countDocuments(filter)
-    ]);
+    const result = await itemService.getItems({
+      page,
+      limit
+    });
 
     return res.json({
       message: "Items retrieved successfully.",
-      items,
-      pagination: {
-        currentPage: page,
-        totalPages: Math.ceil(totalItems / limit),
-        totalItems,
-        limit
-      }
+      ...result
     });
 
   } catch (error) {
@@ -138,16 +118,13 @@ const getItemById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
+    if (!/^[a-fA-F0-9]{24}$/.test(id)) {
       return res.status(400).json({
         message: "Invalid item ID."
       });
     }
 
-    const item = await Item.findOne({
-      _id: id,
-      status: "AVAILABLE"
-    }).populate("owner", "fullName");
+    const item = await itemService.getItemById(id);
 
     if (!item) {
       return res.status(404).json({
@@ -173,7 +150,7 @@ const updateItem = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
+    if (!/^[a-fA-F0-9]{24}$/.test(id)) {
       return res.status(400).json({
         message: "Invalid item ID."
       });
@@ -270,36 +247,30 @@ const updateItem = async (req, res) => {
       });
     }
 
-    // Normalize string fields
+    const normalizedUpdates = { ...req.body };
+
     if (title !== undefined) {
-      req.body.title = title.trim();
+      normalizedUpdates.title = title.trim();
     }
 
     if (description !== undefined) {
-      req.body.description = description.trim();
+      normalizedUpdates.description = description.trim();
     }
 
     if (category !== undefined) {
-      req.body.category = category.trim();
+      normalizedUpdates.category = category.trim();
     }
 
-    // Ownership is checked directly in the database query.
-    const item = await Item.findOneAndUpdate(
-      {
-        _id: id,
-        owner: req.user.id
-      },
-      { $set: req.body },
-      {
-        new: true,
-        runValidators: true
-      }
+    const item = await itemService.updateItem(
+      id,
+      req.user.id,
+      normalizedUpdates
     );
 
     if (!item) {
-      const existingItem = await Item.exists({ _id: id });
+      const exists = await itemService.itemExists(id);
 
-      if (!existingItem) {
+      if (!exists) {
         return res.status(404).json({
           message: "Item not found."
         });
@@ -328,22 +299,21 @@ const deleteItem = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
+    if (!/^[a-fA-F0-9]{24}$/.test(id)) {
       return res.status(400).json({
         message: "Invalid item ID."
       });
     }
 
-    // Only the owner can delete the listing.
-    const item = await Item.findOneAndDelete({
-      _id: id,
-      owner: req.user.id
-    });
+    const item = await itemService.deleteItem(
+      id,
+      req.user.id
+    );
 
     if (!item) {
-      const existingItem = await Item.exists({ _id: id });
+      const exists = await itemService.itemExists(id);
 
-      if (!existingItem) {
+      if (!exists) {
         return res.status(404).json({
           message: "Item not found."
         });
@@ -373,7 +343,8 @@ const searchItems = async (req, res) => {
 
     if (
       keyword !== undefined &&
-      (typeof keyword !== "string" || keyword.trim().length > 100)
+      (typeof keyword !== "string" ||
+        keyword.trim().length > 100)
     ) {
       return res.status(400).json({
         message: "Search keyword must not exceed 100 characters."
@@ -382,7 +353,8 @@ const searchItems = async (req, res) => {
 
     if (
       category !== undefined &&
-      (typeof category !== "string" || category.trim().length > 50)
+      (typeof category !== "string" ||
+        category.trim().length > 50)
     ) {
       return res.status(400).json({
         message: "Invalid category."
@@ -398,40 +370,11 @@ const searchItems = async (req, res) => {
       });
     }
 
-    const filter = {
-      status: "AVAILABLE"
-    };
-
-    if (keyword && keyword.trim()) {
-      const escapedKeyword = keyword.trim().replace(
-        /[.*+?^${}()|[\]\\]/g,
-        "\\$&"
-      );
-
-      const searchRegex = new RegExp(escapedKeyword, "i");
-
-      filter.$or = [
-        { title: searchRegex },
-        { description: searchRegex },
-        { category: searchRegex }
-      ];
-    }
-
-    if (category && category.trim()) {
-      filter.category = new RegExp(
-        "^" + category.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$",
-        "i"
-      );
-    }
-
-    if (condition) {
-      filter.condition = condition;
-    }
-
-    const items = await Item.find(filter)
-      .populate("owner", "fullName")
-      .sort({ createdAt: -1 })
-      .limit(50);
+    const items = await itemService.searchItems({
+      keyword,
+      category,
+      condition
+    });
 
     return res.json({
       message: "Search completed successfully.",
