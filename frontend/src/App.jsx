@@ -63,7 +63,7 @@ export default function App() {
     return <ListingPage navigate={navigate} session={session} onLogout={handleLogout} onSave={saveListing} />;
   }
 
-  const detailMatch = path.match(/^\\/items\\/([^/]+)$/);
+  const detailMatch = path.match(/^\/items\/([^/]+)$/);
   if (detailMatch) {
     return (
       <ItemDetailsPage
