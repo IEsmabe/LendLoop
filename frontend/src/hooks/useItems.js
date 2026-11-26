@@ -30,7 +30,7 @@ export default function useItems(session, path) {
   }, [session, path, loadItems]);
 
   useEffect(() => {
-    const match = path.match(/^\\/items\\/([^/]+)$/);
+    const match = path.match(/^\/items\/([^/]+)$/);
     if (!session || !match) {
       setActiveItem(null);
       setItemError("");
