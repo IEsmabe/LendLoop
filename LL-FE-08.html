@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Your credit and rewards | LendLoop</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #132d50;
+      background: #f3f6fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #132d50;
+      --muted: #667892;
+      --line: #e2e9f3;
+      --surface: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: #f3f6fb; }
+    button, a { font: inherit; }
+    .page { width: min(1158px, calc(100% - 48px)); margin: 0 auto; padding: 33px 0 60px; }
+    .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+    .nav-button { display: inline-flex; height: 50px; align-items: center; justify-content: center; gap: 9px; padding: 0 15px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px rgb(16 42 74 / 3%); }
+    .nav-button:hover { background: #f9fbfe; }
+    .nav-button:focus-visible { outline: 3px solid #b9c9df; outline-offset: 2px; }
+    .nav-button.icon { width: 50px; padding: 0; }
+    .nav-button svg { width: 20px; height: 20px; }
+    .heading { margin: 0 0 34px; }
+    h1 { margin: 0; color: var(--ink); font-size: clamp(32px, 4vw, 42px); font-weight: 750; letter-spacing: -.04em; line-height: 1.15; }
+    .intro { margin: 15px 0 0; color: var(--muted); font-size: 17px; line-height: 1.5; }
+    .overview { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .card { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 9px 26px rgb(26 49 81 / 4%); }
+    .metric-card { min-height: 184px; padding: 29px 28px 24px; }
+    .card-label { margin: 0; color: #485e7b; font-size: 16px; font-weight: 500; }
+    .metric-value { min-height: 43px; margin: 26px 0 8px; color: var(--ink); font-size: 39px; font-weight: 750; letter-spacing: -.04em; line-height: 1.1; }
+    .metric-note { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
+    .history { margin-top: 28px; }
+    .history-card { min-height: 260px; padding: 31px 28px 28px; }
+    .section-heading h2 { margin: 0; color: var(--ink); font-size: 21px; letter-spacing: -.025em; }
+    .section-heading p { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
+    .history-list { margin: 25px 0 0; padding: 0; list-style: none; }
+    .reward { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .reward:last-child { border-bottom: 0; }
+    .reward-title { margin: 0; color: var(--ink); font-size: 15px; font-weight: 650; }
+    .reward-description, .reward-date { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .reward-points { flex: 0 0 auto; color: #285d43; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .empty-history { margin: 29px 0 0; color: var(--muted); font-size: 14px; }
+    .status { display: flex; align-items: center; gap: 10px; margin: 41px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+    .status[hidden] { display: none; }
+    .status[data-state="error"] { color: #c33b3b; }
+    .status[data-state="loading"] { color: var(--muted); }
+    .spinner { display: none; width: 16px; height: 16px; flex: 0 0 16px; border: 2px solid #dbe4f0; border-top-color: #315783; border-radius: 50%; animation: spin .8s linear infinite; }
+    .status[data-state="loading"] .spinner { display: inline-block; }
+    .retry { display: block; margin-top: 27px; padding: 12px 16px; border: 1px solid #d3dfed; border-radius: 10px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgb(16 42 74 / 3%); }
+    .retry:hover { background: #f8fafd; }
+    .retry:focus-visible { outline: 3px solid #b9c9df; outline-offset: 2px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 680px) {
+      .page { width: calc(100% - 32px); padding-top: 22px; }
+      .topbar { margin-bottom: 34px; }
+      .heading { margin-bottom: 25px; }
+      .intro { font-size: 15px; }
+      .overview { grid-template-columns: 1fr; gap: 13px; }
+      .metric-card { min-height: 166px; padding: 24px; }
+      .metric-value { margin-top: 20px; }
+      .history { margin-top: 18px; }
+      .history-card { min-height: 220px; padding: 25px 22px; }
+      .section-heading p, .status { font-size: 14px; }
+      .status { margin-top: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <button class="nav-button" id="back-button" type="button" aria-label="Go back">
+        <span aria-hidden="true">&larr;</span> Back
+      </button>
+      <a class="nav-button icon" href="/notifications" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </header>
+
+    <section class="heading" aria-labelledby="page-title">
+      <h1 id="page-title">Your credit and rewards</h1>
+      <p class="intro">See your current credit score and the rewards you have earned.</p>
+    </section>
+
+    <div id="profile-content" aria-busy="true">
+      <section class="overview" aria-label="Your score and rewards">
+        <article class="card metric-card">
+          <p class="card-label">Credit score</p>
+          <p class="metric-value" id="credit-score" aria-live="polite">--</p>
+          <p class="metric-note">Your score reflects your borrowing history.</p>
+        </article>
+
+        <article class="card metric-card">
+          <p class="card-label">Reward balance</p>
+          <p class="metric-value" id="reward-balance" aria-live="polite">--</p>
+          <p class="metric-note">Points are earned through your activity on LendLoop.</p>
+        </article>
+      </section>
+
+      <section class="history" aria-labelledby="history-title">
+        <div class="section-heading">
+          <div><h2 id="history-title">Reward history</h2><p>Your reward points and history are provided by LendLoop.</p></div>
+        </div>
+        <div class="card history-card">
+          <div class="status" id="profile-status" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="status-message"></span>
+          </div>
+          <ul class="history-list" id="reward-history" aria-live="polite"></ul>
+          <p class="empty-history" id="history-empty">Your earned rewards will appear here.</p>
+          <button class="retry" id="retry-button" type="button" hidden>Try again</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const profileContent = document.getElementById("profile-content");
+    const statusBox = document.getElementById("profile-status");
+    const statusMessage = document.getElementById("status-message");
+    const retryButton = document.getElementById("retry-button");
+    const scoreValue = document.getElementById("credit-score");
+    const balanceValue = document.getElementById("reward-balance");
+    const historyList = document.getElementById("reward-history");
+    const historyEmpty = document.getElementById("history-empty");
+    const backButton = document.getElementById("back-button");
+
+    function showStatus(state, message, retry) {
+      statusBox.hidden = false;
+      statusBox.dataset.state = state;
+      statusMessage.textContent = message;
+      retryButton.hidden = !retry;
+    }
+
+    function hideStatus() {
+      statusBox.hidden = true;
+      delete statusBox.dataset.state;
+      retryButton.hidden = true;
+    }
+
+    function isDisplayValue(value) {
+      return value === null || typeof value === "number" ||
+        (typeof value === "string" && value.trim() !== "");
+    }
+
+    function validateProfile(response) {
+      if (!response || typeof response !== "object" || Array.isArray(response) ||
+          !Object.prototype.hasOwnProperty.call(response, "creditScore") ||
+          !Object.prototype.hasOwnProperty.call(response, "rewardPoints")) {
+        throw new Error("The profile service returned data in an unexpected format.");
+      }
+      if (!isDisplayValue(response.creditScore) || !isDisplayValue(response.rewardPoints)) {
+        throw new Error("The profile service returned data in an unexpected format.");
+      }
+      if (response.rewardHistory !== undefined && !Array.isArray(response.rewardHistory)) {
+        throw new Error("The profile service returned data in an unexpected format.");
+      }
+      return response;
+    }
+
+    function appendText(parent, tag, className, value) {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = value;
+      parent.appendChild(element);
+      return element;
+    }
+
+    function validateRewards(rewards) {
+      for (const reward of rewards || []) {
+        if (!reward || typeof reward !== "object" || Array.isArray(reward) ||
+            typeof reward.title !== "string" || reward.title.trim() === "" ||
+            (reward.points !== undefined && !isDisplayValue(reward.points))) {
+          throw new Error("The profile service returned a reward in an unexpected format.");
+        }
+      }
+    }
+
+    function renderHistory(rewards) {
+      historyList.replaceChildren();
+      const entries = rewards || [];
+      historyEmpty.hidden = entries.length !== 0;
+      for (const reward of entries) {
+        const item = document.createElement("li");
+        item.className = "reward";
+        const details = document.createElement("div");
+        appendText(details, "p", "reward-title", reward.title);
+        if (typeof reward.description === "string" && reward.description) {
+          appendText(details, "p", "reward-description", reward.description);
+        }
+        if (typeof reward.earnedAt === "string" && reward.earnedAt) {
+          const date = new Date(reward.earnedAt);
+          const label = Number.isNaN(date.getTime()) ? reward.earnedAt :
+            new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+          appendText(details, "p", "reward-date", label);
+        }
+        item.appendChild(details);
+        appendText(item, "span", "reward-points",
+          reward.points === undefined || reward.points === null ? "Points unavailable" : `+${reward.points} points`);
+        historyList.appendChild(item);
+      }
+    }
+
+    async function loadProfile() {
+      hideStatus();
+      profileContent.setAttribute("aria-busy", "true");
+      scoreValue.textContent = "--";
+      balanceValue.textContent = "--";
+      historyList.replaceChildren();
+      historyEmpty.hidden = false;
+      retryButton.hidden = true;
+      showStatus("loading", "Loading your profile...", false);
+
+      try {
+        const provider = window.LendLoopProfileApi;
+        if (!provider || typeof provider.getMyProfile !== "function") {
+          throw new Error("The signed-in profile service is not connected.");
+        }
+        const profile = validateProfile(await provider.getMyProfile());
+        validateRewards(profile.rewardHistory);
+        scoreValue.textContent = profile.creditScore === null ? "Not available" : String(profile.creditScore);
+        balanceValue.textContent = profile.rewardPoints === null ? "Not available" : String(profile.rewardPoints);
+        renderHistory(profile.rewardHistory);
+        hideStatus();
+      } catch (error) {
+        historyEmpty.hidden = true;
+        showStatus("error", "We couldn't load your credit and rewards. Please try again.", true);
+      } finally {
+        profileContent.setAttribute("aria-busy", "false");
+      }
+    }
+
+    backButton.addEventListener("click", () => {
+      if (window.history.length > 1) window.history.back();
+      else window.location.assign("/");
+    });
+    retryButton.addEventListener("click", loadProfile);
+    loadProfile();
+  </script>
+</body>
+</html>
