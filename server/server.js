@@ -7,6 +7,8 @@ const connectDB = require("./config/db");
 
 const app = express();
 
+const reportRoutes = require("./routes/reportRoutes");
+
 app.use(cors({
   origin: process.env.CLIENT_URL,
   credentials: true
@@ -21,6 +23,7 @@ app.get("/", (req, res) => {
   });
 });
 
+app.use("/api/reports", reportRoutes);
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/items", require("./routes/itemRoutes"));
 app.use("/api/borrow-requests", require("./routes/borrowRequest"));
