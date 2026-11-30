@@ -1,9 +1,22 @@
-const mongoose = require("mongoose");
 const Item = require("../models/Item");
+const rewardService = require("./rewardService");
 
 const createItem = async (itemData) => {
-  return await Item.create(itemData);
+  const item = await Item.create(itemData);
+
+  try {
+    await rewardService.awardPoints({
+      studentId: itemData.owner,
+      event: "ITEM_LISTED",
+      reference: item._id
+    });
+  } catch (error) {
+    console.error("Item listing reward failed:", error);
+  }
+
+  return item;
 };
+
 
 const getItems = async ({ page, limit }) => {
   const skip = (page - 1) * limit;

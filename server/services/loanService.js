@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Loan = require("../models/Loan");
 const Item = require("../models/Item");
 const notificationService = require("./notificationService");
+const rewardService = require("./rewardService");
 
 const validateObjectId = (id) => {
   if (!mongoose.isValidObjectId(id)) {
@@ -111,6 +112,29 @@ const markLoanAsReturned = async (loanId, ownerId) => {
     error.statusCode = 404;
     throw error;
   }
+
+  // Award rewards after successful loan completion.
+  try {
+    await Promise.all([
+      // Reward the borrower
+      rewardService.awardPoints({
+        studentId: loan.borrower,
+        event: "BORROW_COMPLETED",
+        reference: loan._id
+      }),
+
+      // Reward the item owner
+      rewardService.awardPoints({
+        studentId: loan.owner,
+        event: "LEND_COMPLETED",
+        reference: loan._id
+      })
+    ]);
+
+  } catch (error) {
+    console.error("Loan completion reward failed:", error);
+  }
+
 
   try {
     const item = await Item.findById(loan.item);

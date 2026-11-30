@@ -24,6 +24,7 @@ app.use("/api/items", require("./routes/itemRoutes"));
 app.use("/api/notifications", require("./routes/notificationRoutes"));
 app.use("/api/borrow-requests", require("./routes/borrowRequestRoutes"));
 app.use("/api/loans", require("./routes/loanRoutes"));
+app.use("/api/rewards", require("./routes/rewardRoutes"));
 
 const PORT = process.env.PORT || 5000;
 
