@@ -9,6 +9,8 @@ import BorrowRequestsPage from "./pages/BorrowRequestsPage";
 import useNavigation from "./hooks/useNavigation";
 import useSession from "./hooks/useSession";
 import useItems from "./hooks/useItems";
+import useChat from "./hooks/useChat";
+import ChatPage from "./pages/ChatPage";
 
 export default function App() {
   const { path, navigate } = useNavigation();
@@ -30,6 +32,8 @@ export default function App() {
     borrowItem,
     retryItem
   } = useItems(session, path);
+
+  const chat = useChat(session, path);
 
   const isVerificationRoute = path === "/verify-email";
 
