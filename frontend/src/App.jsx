@@ -101,6 +101,7 @@ export default function App() {
         error={itemError}
         onRetry={retryItem}
         onBorrow={borrowItem}
+        onStartChat={(item) => chat.createConversation(item.owner?._id || item.owner, item._id)}
       />
     );
   }
