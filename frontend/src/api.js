@@ -97,5 +97,8 @@ export const api = {
   markNotificationRead: (token, id) => request(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH", token }),
   markAllNotificationsRead: (token) => request("/api/notifications/read-all", { method: "PATCH", token }),
   getMyCreditScore: (token) => request("/api/credit-score/me", { token }),
-  getMyRewards: (token) => request("/api/rewards/me", { token })
+  getMyRewards: (token) => request("/api/rewards/me", { token }),
+  submitReport: (token, payload) => request("/api/reports", { method: "POST", body: payload, token }),
+  getReports: (token) => request("/api/reports", { token }),
+  updateReportStatus: (token, id, status, notes = "") => request(`/api/reports/${encodeURIComponent(id)}/status`, { method: "PATCH", body: { status, notes }, token })
 };
