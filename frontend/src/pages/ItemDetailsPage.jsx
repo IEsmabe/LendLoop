@@ -5,13 +5,13 @@ function localDate(date) {
   const year = date.getFullYear(), month = String(date.getMonth() + 1).padStart(2, "0"), day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
-export default function ItemDetailsPage({ navigate, session, onLogout, item, loading, error, onRetry, onBorrow }) {
+export default function ItemDetailsPage({ navigate, session, onLogout, item, loading, error, onRetry, onBorrow, onStartChat }) {
   const today = localDate(new Date());
   const tomorrow = localDate(new Date(Date.now() + 86400000));
   const [borrowDate, setBorrowDate] = useState(today);
   const [returnDate, setReturnDate] = useState(tomorrow);
   const [feedback, setFeedback] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n  const [chatBusy, setChatBusy] = useState(false);\n  const [chatError, setChatError] = useState("");
 
   async function requestBorrow(event) {
     event.preventDefault();
