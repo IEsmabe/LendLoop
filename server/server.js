@@ -28,6 +28,7 @@ app.use("/api/chats", require("./routes/chatRoutes"));
 app.use("/api/notifications", require("./routes/notificationRoutes"));
 app.use("/api/credit-score", require("./routes/creditScoreRoutes"));
 app.use("/api/rewards", require("./routes/rewardRoutes"));
+app.use("/api/reports", require("./routes/reportRoutes"));
 
 // Return a consistent JSON response for unknown API routes.
 app.use((req, res) => {
