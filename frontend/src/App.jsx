@@ -63,6 +63,28 @@ export default function App() {
     return <BorrowRequestsPage navigate={navigate} session={session} onLogout={handleLogout} />;
   }
 
+  if (path === "/messages") {
+    return (
+      <ChatPage
+        session={session}
+        navigate={navigate}
+        onLogout={handleLogout}
+        conversations={chat.conversations}
+        messagesByConversation={chat.messagesByConversation}
+        loading={chat.loading}
+        error={chat.error}
+        messagesLoading={chat.messagesLoading}
+        messagesError={chat.messagesError}
+        sending={chat.sending}
+        sendError={chat.sendError}
+        onRetry={chat.loadConversations}
+        onRetryMessages={chat.retryMessages}
+        onSelectConversation={chat.loadMessages}
+        onSendMessage={chat.sendMessage}
+      />
+    );
+  }
+
   if (path === "/items/new") {
     return <ListingPage navigate={navigate} session={session} onLogout={handleLogout} onSave={saveListing} />;
   }
