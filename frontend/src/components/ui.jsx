@@ -30,6 +30,8 @@ export function AppShell({ active, session, navigate, onLogout, children }) {
         <button type="button" className={`nav-item${active === "Discover" ? " active" : ""}`} onClick={() => go("/items")}><Icon name="search" /><span>Discover</span></button>
         <button type="button" className={`nav-item${active === "Requests" ? " active" : ""}`} onClick={() => go("/requests")}><span aria-hidden="true">↔</span><span>Borrow requests</span></button>
         <button type="button" className={`nav-item${active === "Messages" ? " active" : ""}`} onClick={() => go("/messages")}><span aria-hidden="true">✉</span><span>Messages</span></button>
+        <button type="button" className={`nav-item${active === "Notifications" ? " active" : ""}`} onClick={() => go("/notifications")}><span aria-hidden="true">●</span><span>Notifications</span></button>
+        <button type="button" className={`nav-item${active === "Rewards" ? " active" : ""}`} onClick={() => go("/rewards")}><span aria-hidden="true">★</span><span>Credit & rewards</span></button>
       </nav>
       <div className="sidebar-profile"><div className="avatar">{initials(session?.user?.fullName)}</div>
         <div><strong>{session?.user?.fullName || "ADNU Student"}</strong><small>ADNU student</small></div></div>
