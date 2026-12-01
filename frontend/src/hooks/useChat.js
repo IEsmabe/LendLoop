@@ -39,6 +39,17 @@ export default function useChat(session, path) {
     }
   }, [token, normalizeConversation]);
 
+  const createConversation = useCallback(async (recipientId, itemId) => {
+    if (!token) throw new Error("Please log in again to start a conversation.");
+    const result = await api.createChat(token, recipientId, itemId);
+    const conversation = normalizeConversation(result.chat);
+    setConversations(previous => [
+      conversation,
+      ...previous.filter(existing => getId(existing) !== getId(conversation))
+    ]);
+    return conversation;
+  }, [token, normalizeConversation]);
+
   const loadMessages = useCallback(async chatId => {
     if (!token || !chatId) return;
     setActiveId(chatId);
