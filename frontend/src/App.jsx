@@ -14,6 +14,8 @@ import ChatPage from "./pages/ChatPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import RewardsPage from "./pages/RewardsPage";
 import useStudentUpdates from "./hooks/useStudentUpdates";
+import ReportsPage from "./pages/ReportsPage";
+import { api } from "./api";
 
 export default function App() {
   const { path, navigate } = useNavigation();
@@ -72,6 +74,11 @@ export default function App() {
       notifications={updates.notifications} unreadCount={updates.unreadCount}
       loading={updates.loading} error={updates.error} onRetry={updates.loadNotifications}
       onMarkRead={updates.markRead} onMarkAllRead={updates.markAllRead} />;
+  }
+
+  if (path === "/reports") {
+    return <ReportsPage navigate={navigate} session={session} onLogout={handleLogout}
+      onSubmit={(payload) => api.submitReport(session.token, payload)} />;
   }
 
   if (path === "/rewards") {
