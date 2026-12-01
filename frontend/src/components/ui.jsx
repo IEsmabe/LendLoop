@@ -28,7 +28,8 @@ export function AppShell({ active, session, navigate, onLogout, children }) {
       <button className="brand" type="button" onClick={() => go("/items")}><span className="brand-mark">L</span><span className="brand-word">Lend<span>Loop</span></span></button>
       <nav aria-label="Main navigation"><div className="nav-label">MENU</div>
         <button type="button" className={`nav-item${active === "Discover" ? " active" : ""}`} onClick={() => go("/items")}><Icon name="search" /><span>Discover</span></button>
-        <button type="button" className={`nav-item${active === "Requests" ? " active" : ""}`} onClick={() => go("/requests")}><span aria-hidden="true">↔</span><span>Borrow requests</span></button>\n        <button type="button" className={`nav-item${active === "Messages" ? " active" : ""}`} onClick={() => go("/messages")}><span aria-hidden="true">✉</span><span>Messages</span></button>
+        <button type="button" className={`nav-item${active === "Requests" ? " active" : ""}`} onClick={() => go("/requests")}><span aria-hidden="true">↔</span><span>Borrow requests</span></button>
+        <button type="button" className={`nav-item${active === "Messages" ? " active" : ""}`} onClick={() => go("/messages")}><span aria-hidden="true">✉</span><span>Messages</span></button>
       </nav>
       <div className="sidebar-profile"><div className="avatar">{initials(session?.user?.fullName)}</div>
         <div><strong>{session?.user?.fullName || "ADNU Student"}</strong><small>ADNU student</small></div></div>
