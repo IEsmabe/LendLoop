@@ -1,4 +1,4 @@
-
+// naming convention, make it consistent with other models
 const mongoose = require("mongoose");
 
 const reportSchema = new mongoose.Schema({
