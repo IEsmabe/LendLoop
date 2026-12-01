@@ -47,18 +47,28 @@ export default function useStudentUpdates(session, path) {
 
   const markRead = useCallback(async (id) => {
     if (!token) return;
-    await api.markNotificationRead(token, id);
-    setNotifications(previous => previous.map(item =>
-      String(item._id || item.id) === String(id) ? { ...item, isRead: true } : item
-    ));
-    setUnreadCount(previous => Math.max(0, previous - 1));
+    setError("");
+    try {
+      await api.markNotificationRead(token, id);
+      setNotifications(previous => previous.map(item =>
+        String(item._id || item.id) === String(id) ? { ...item, isRead: true } : item
+      ));
+      setUnreadCount(previous => Math.max(0, previous - 1));
+    } catch (failure) {
+      setError(failure.message || "Unable to mark this notification as read.");
+    }
   }, [token]);
 
   const markAllRead = useCallback(async () => {
     if (!token) return;
-    await api.markAllNotificationsRead(token);
-    setNotifications(previous => previous.map(item => ({ ...item, isRead: true })));
-    setUnreadCount(0);
+    setError("");
+    try {
+      await api.markAllNotificationsRead(token);
+      setNotifications(previous => previous.map(item => ({ ...item, isRead: true })));
+      setUnreadCount(0);
+    } catch (failure) {
+      setError(failure.message || "Unable to mark notifications as read.");
+    }
   }, [token]);
 
   useEffect(() => {
