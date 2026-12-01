@@ -11,7 +11,11 @@ export default function ItemDetailsPage({ navigate, session, onLogout, item, loa
   const [borrowDate, setBorrowDate] = useState(today);
   const [returnDate, setReturnDate] = useState(tomorrow);
   const [feedback, setFeedback] = useState(null);
-  const [busy, setBusy] = useState(false);\n  const [chatBusy, setChatBusy] = useState(false);\n  const [chatError, setChatError] = useState("");\n  const [chatBusy, setChatBusy] = useState(false);\n  const [chatError, setChatError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [chatBusy, setChatBusy] = useState(false);
+  const [chatError, setChatError] = useState("");
+  const [chatBusy, setChatBusy] = useState(false);
+  const [chatError, setChatError] = useState("");
 
   async function requestBorrow(event) {
     event.preventDefault();
