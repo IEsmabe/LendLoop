@@ -92,5 +92,10 @@ export const api = {
   createChat: (token, recipientId, itemId) => request("/api/chats", { method: "POST", body: { recipientId, ...(itemId ? { itemId } : {}) }, token }),
   getChats: (token) => request("/api/chats", { token }),
   getChatMessages: (token, chatId) => request(`/api/chats/${encodeURIComponent(chatId)}/messages`, { token }),
-  sendChatMessage: (token, chatId, content) => request(`/api/chats/${encodeURIComponent(chatId)}/messages`, { method: "POST", body: { content }, token })
+  sendChatMessage: (token, chatId, content) => request(`/api/chats/${encodeURIComponent(chatId)}/messages`, { method: "POST", body: { content }, token }),
+  getNotifications: (token) => request("/api/notifications", { token }),
+  markNotificationRead: (token, id) => request(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH", token }),
+  markAllNotificationsRead: (token) => request("/api/notifications/read-all", { method: "PATCH", token }),
+  getMyCreditScore: (token) => request("/api/credit-score/me", { token }),
+  getMyRewards: (token) => request("/api/rewards/me", { token })
 };
