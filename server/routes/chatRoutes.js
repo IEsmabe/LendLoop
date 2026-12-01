@@ -37,7 +37,7 @@ router.post("/", async (req, res) => {
       if (!mongoose.isValidObjectId(itemId)) return res.status(400).json({ message: "Invalid item ID." });
       item = await Item.findById(itemId).select("_id owner title category");
       if (!item) return res.status(404).json({ message: "The related listing could not be found." });
-      if (![String(item.owner), String(currentUserId), String(recipientId)].includes(String(item.owner))) {
+      if (![String(currentUserId), String(recipientId)].includes(String(item.owner))) {
         return res.status(403).json({ message: "You cannot start a conversation about this listing." });
       }
     }
@@ -55,7 +55,7 @@ router.post("/", async (req, res) => {
     await chat.populate([
       { path: "participants", select: "fullName email" },
       { path: "item", select: "title category owner" },
-      { path: "lastMessage" }
+      { path: "lastMessage", populate: { path: "sender", select: "fullName email" } }
     ]);
     return res.status(200).json({ chat });
   } catch (error) {
