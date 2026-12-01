@@ -88,5 +88,9 @@ export const api = {
   updateItem: (token, id, payload) => request(`/api/items/${encodeURIComponent(id)}`, { method: "PATCH", body: payload, token }),
   createBorrowRequest: (token, payload) => request("/api/borrow-requests", { method: "POST", body: payload, token }),
   getBorrowRequests: (token) => request("/api/borrow-requests", { token }),
-  updateBorrowRequestStatus: (token, requestId, status) => request(`/api/borrow-requests/${encodeURIComponent(requestId)}/status`, { method: "PATCH", body: { status }, token })
+  updateBorrowRequestStatus: (token, requestId, status) => request(`/api/borrow-requests/${encodeURIComponent(requestId)}/status`, { method: "PATCH", body: { status }, token }),
+  createChat: (token, recipientId, itemId) => request("/api/chats", { method: "POST", body: { recipientId, ...(itemId ? { itemId } : {}) }, token }),
+  getChats: (token) => request("/api/chats", { token }),
+  getChatMessages: (token, chatId) => request(`/api/chats/${encodeURIComponent(chatId)}/messages`, { token }),
+  sendChatMessage: (token, chatId, content) => request(`/api/chats/${encodeURIComponent(chatId)}/messages`, { method: "POST", body: { content }, token })
 };
