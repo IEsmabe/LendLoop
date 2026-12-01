@@ -70,7 +70,7 @@ router.get("/", async (req, res) => {
     const chats = await Chat.find({ participants: req.user.id })
       .populate("participants", "fullName email")
       .populate("item", "title category")
-      .populate("lastMessage")
+      .populate({ path: "lastMessage", populate: { path: "sender", select: "fullName email" } })
       .sort({ updatedAt: -1 });
     return res.json({ conversations: chats });
   } catch (error) {
