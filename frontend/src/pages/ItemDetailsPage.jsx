@@ -14,8 +14,6 @@ export default function ItemDetailsPage({ navigate, session, onLogout, item, loa
   const [busy, setBusy] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
   const [chatError, setChatError] = useState("");
-  const [chatBusy, setChatBusy] = useState(false);
-  const [chatError, setChatError] = useState("");
 
   async function requestBorrow(event) {
     event.preventDefault();
