@@ -79,7 +79,8 @@ export default function App() {
 
   if (path === "/admin/reports") {
     if (session.user?.role === "ADMIN") return <AdminReportsPage navigate={navigate} session={session} onLogout={handleLogout} />;
-    navigate("/reports");
+    return <ReportsPage navigate={navigate} session={session} onLogout={handleLogout}
+      onSubmit={(payload) => api.submitReport(session.token, payload)} />;
   }
 
   if (path === "/reports") {
