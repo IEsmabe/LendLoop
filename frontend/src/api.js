@@ -88,5 +88,17 @@ export const api = {
   updateItem: (token, id, payload) => request(`/api/items/${encodeURIComponent(id)}`, { method: "PATCH", body: payload, token }),
   createBorrowRequest: (token, payload) => request("/api/borrow-requests", { method: "POST", body: payload, token }),
   getBorrowRequests: (token) => request("/api/borrow-requests", { token }),
-  updateBorrowRequestStatus: (token, requestId, status) => request(`/api/borrow-requests/${encodeURIComponent(requestId)}/status`, { method: "PATCH", body: { status }, token })
+  updateBorrowRequestStatus: (token, requestId, status) => request(`/api/borrow-requests/${encodeURIComponent(requestId)}/status`, { method: "PATCH", body: { status }, token }),
+  createChat: (token, recipientId, itemId) => request("/api/chats", { method: "POST", body: { recipientId, ...(itemId ? { itemId } : {}) }, token }),
+  getChats: (token) => request("/api/chats", { token }),
+  getChatMessages: (token, chatId) => request(`/api/chats/${encodeURIComponent(chatId)}/messages`, { token }),
+  sendChatMessage: (token, chatId, content) => request(`/api/chats/${encodeURIComponent(chatId)}/messages`, { method: "POST", body: { content }, token }),
+  getNotifications: (token) => request("/api/notifications", { token }),
+  markNotificationRead: (token, id) => request(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH", token }),
+  markAllNotificationsRead: (token) => request("/api/notifications/read-all", { method: "PATCH", token }),
+  getMyCreditScore: (token) => request("/api/credit-score/me", { token }),
+  getMyRewards: (token) => request("/api/rewards/me", { token }),
+  submitReport: (token, payload) => request("/api/reports", { method: "POST", body: payload, token }),
+  getReports: (token) => request("/api/reports", { token }),
+  updateReportStatus: (token, id, status, notes = "") => request(`/api/reports/${encodeURIComponent(id)}/status`, { method: "PATCH", body: { status, notes }, token })
 };

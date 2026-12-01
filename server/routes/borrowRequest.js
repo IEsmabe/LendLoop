@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const protect = require("../middleware/authMiddleware");
 const BorrowRequest = require("../models/BorrowRequest");
 const Item = require("../models/Item");
+const Notification = require("../models/Notification");
 
 const router = express.Router();
 router.use(protect);
@@ -39,6 +40,18 @@ router.post("/", async (req, res) => {
       borrower: req.user.id, owner: item.owner, item: item._id,
       borrowDate: start, returnDate: end
     });
+    try {
+      await Notification.create({
+        recipient: item.owner,
+        actor: req.user.id,
+        type: "BORROW_REQUEST",
+        title: "New borrowing request",
+        message: "A student requested to borrow " + item.title + ".",
+        relatedEntity: { entityType: "BORROW_REQUEST", entityId: request._id }
+      });
+    } catch (notificationError) {
+      console.error("Borrow request notification failed:", notificationError);
+    }
     await request.populate([{ path: "borrower", select: "fullName email" }, { path: "owner", select: "fullName" }, { path: "item", select: "title category dailyRate" }]);
     return res.status(201).json({ message: "Borrowing request submitted successfully.", request });
   } catch (error) {
@@ -119,6 +132,19 @@ router.patch("/:requestId/status", async (req, res) => {
       );
     }
 
+    const itemForNotification = await Item.findById(request.item).select("title");
+    try {
+      await Notification.create({
+        recipient: request.borrower,
+        actor: req.user.id,
+        type: status === "APPROVED" ? "REQUEST_APPROVED" : "REQUEST_REJECTED",
+        title: status === "APPROVED" ? "Borrowing request approved" : "Borrowing request rejected",
+        message: "Your request to borrow " + (itemForNotification?.title || "the item") + (status === "APPROVED" ? " was approved." : " was rejected."),
+        relatedEntity: { entityType: "BORROW_REQUEST", entityId: request._id }
+      });
+    } catch (notificationError) {
+      console.error("Borrow request status notification failed:", notificationError);
+    }
     await updated.populate([{ path: "borrower", select: "fullName email" }, { path: "owner", select: "fullName" }, { path: "item", select: "title category dailyRate" }]);
     return res.json({ message: status === "APPROVED" ? "Borrowing request approved." : "Borrowing request rejected.", request: updated });
   } catch (error) {
