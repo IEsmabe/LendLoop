@@ -11,7 +11,7 @@ export default function ItemDetailsPage({ navigate, session, onLogout, item, loa
   const [borrowDate, setBorrowDate] = useState(today);
   const [returnDate, setReturnDate] = useState(tomorrow);
   const [feedback, setFeedback] = useState(null);
-  const [busy, setBusy] = useState(false);\n  const [chatBusy, setChatBusy] = useState(false);\n  const [chatError, setChatError] = useState("");
+  const [busy, setBusy] = useState(false);\n  const [chatBusy, setChatBusy] = useState(false);\n  const [chatError, setChatError] = useState("");\n  const [chatBusy, setChatBusy] = useState(false);\n  const [chatError, setChatError] = useState("");
 
   async function requestBorrow(event) {
     event.preventDefault();
@@ -40,6 +40,21 @@ export default function ItemDetailsPage({ navigate, session, onLogout, item, loa
           <p className="detail-price">{item.dailyRate === 0 ? "Free to borrow" : `₱${item.dailyRate} per day`}</p>
           <div className="lender"><div className="avatar">{(item.owner?.fullName || "ADNU").slice(0, 1)}</div>
             <div><small>LISTED BY</small><strong>{item.owner?.fullName || "ADNU student"}</strong><p>ADNU community member</p></div></div>
+          {String(item.owner?._id || item.owner) !== String(session.user.id) && <div className="request-box">
+            {chatError && <Alert type="error">{chatError}</Alert>}
+            <Button secondary type="button" disabled={chatBusy} onClick={async () => {
+              setChatBusy(true);
+              setChatError("");
+              try {
+                await onStartChat(item);
+                navigate("/messages");
+              } catch (failure) {
+                setChatError(failure.message || "Unable to start a conversation. Please try again.");
+              } finally {
+                setChatBusy(false);
+              }
+            }}>{chatBusy ? "Opening chat…" : "Message owner"}</Button>
+          </div>}
           {String(item.owner?._id || item.owner) === String(session.user.id) ? <Alert type="info">This is your listing. You cannot borrow your own item.</Alert>
             : <form className="request-box" onSubmit={requestBorrow}>
               <h2>Request to borrow</h2>{feedback && <Alert type={feedback.type}>{feedback.message}</Alert>}
