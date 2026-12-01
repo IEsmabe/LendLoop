@@ -15,6 +15,7 @@ import NotificationsPage from "./pages/NotificationsPage";
 import RewardsPage from "./pages/RewardsPage";
 import useStudentUpdates from "./hooks/useStudentUpdates";
 import ReportsPage from "./pages/ReportsPage";
+import AdminReportsPage from "./pages/AdminReportsPage";
 import { api } from "./api";
 
 export default function App() {
@@ -74,6 +75,11 @@ export default function App() {
       notifications={updates.notifications} unreadCount={updates.unreadCount}
       loading={updates.loading} error={updates.error} onRetry={updates.loadNotifications}
       onMarkRead={updates.markRead} onMarkAllRead={updates.markAllRead} />;
+  }
+
+  if (path === "/admin/reports") {
+    if (session.user?.role === "ADMIN") return <AdminReportsPage navigate={navigate} session={session} onLogout={handleLogout} />;
+    navigate("/reports");
   }
 
   if (path === "/reports") {
