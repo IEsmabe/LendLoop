@@ -115,6 +115,7 @@ export default function useChat(session, path) {
     sending,
     sendError,
     loadConversations,
+    createConversation,
     loadMessages,
     sendMessage,
     retryMessages
