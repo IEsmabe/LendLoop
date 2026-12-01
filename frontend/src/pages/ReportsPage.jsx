@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AppShell, Alert, Button, PageTitle } from "../components/ui";
+import "../reports.css";
 
 const categories = [
   ["inappropriate_listing", "Inappropriate listing"],
