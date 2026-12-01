@@ -11,6 +11,9 @@ import useSession from "./hooks/useSession";
 import useItems from "./hooks/useItems";
 import useChat from "./hooks/useChat";
 import ChatPage from "./pages/ChatPage";
+import NotificationsPage from "./pages/NotificationsPage";
+import RewardsPage from "./pages/RewardsPage";
+import useStudentUpdates from "./hooks/useStudentUpdates";
 
 export default function App() {
   const { path, navigate } = useNavigation();
@@ -34,6 +37,7 @@ export default function App() {
   } = useItems(session, path);
 
   const chat = useChat(session, path);
+  const updates = useStudentUpdates(session, path);
 
   const isVerificationRoute = path === "/verify-email";
 
@@ -61,6 +65,19 @@ export default function App() {
 
   if (path === "/requests") {
     return <BorrowRequestsPage navigate={navigate} session={session} onLogout={handleLogout} />;
+  }
+
+  if (path === "/notifications") {
+    return <NotificationsPage navigate={navigate} session={session} onLogout={handleLogout}
+      notifications={updates.notifications} unreadCount={updates.unreadCount}
+      loading={updates.loading} error={updates.error} onRetry={updates.loadNotifications}
+      onMarkRead={updates.markRead} onMarkAllRead={updates.markAllRead} />;
+  }
+
+  if (path === "/rewards") {
+    return <RewardsPage navigate={navigate} session={session} onLogout={handleLogout}
+      creditScore={updates.creditScore} rewards={updates.rewards} totalPoints={updates.totalPoints}
+      loading={updates.loading} error={updates.error} onRetry={updates.loadRewards} />;
   }
 
   if (path === "/messages") {
