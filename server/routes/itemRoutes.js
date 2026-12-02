@@ -11,34 +11,19 @@ const {
   searchItems
 } = require("../controllers/itemController");
 
-// Restrict listing management to students
-const requireStudent = (req, res, next) => {
-  if (req.user.role !== "STUDENT") {
-    return res.status(403).json({
-      message: "Only students can manage item listings."
-    });
-  }
-
-  next();
-};
-
 // All item routes require authentication
 router.use(protect);
 
 router.get("/search", searchItems);
-
 router.get("/", getItems);
 
-// Create a listing
-router.post("/", requireStudent, createItem);
+router.post("/", createItem);
 
 router.get("/:id", getItemById);
 
-// Update an owned listing
-router.put("/:id", requireStudent, updateItem);
-router.patch("/:id", requireStudent, updateItem);
+router.put("/:id", updateItem);
+router.patch("/:id", updateItem);
 
-// Delete an owned listing
-router.delete("/:id", requireStudent, deleteItem);
+router.delete("/:id", deleteItem);
 
 module.exports = router;

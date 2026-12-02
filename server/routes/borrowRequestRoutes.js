@@ -12,18 +12,7 @@ const {
   cancelRequest
 } = require("../controllers/borrowRequestController");
 
-const requireStudent = (req, res, next) => {
-  if (req.user.role !== "STUDENT") {
-    return res.status(403).json({
-      message: "Only students can access borrowing requests."
-    });
-  }
-
-  next();
-};
-
 router.use(protect);
-router.use(requireStudent);
 
 router.post("/", createRequest);
 
