@@ -25,3 +25,124 @@
 .profile-empty{line-height:1.6}
 .profile-danger{margin-top:10px;padding:11px 15px;border:0;border-radius:10px;color:white;background:#d9485a;font-weight:700;cursor:pointer}
 @media(max-width:700px){.profile-header{flex-wrap:wrap}.profile-nav{order:3;width:100%;justify-content:center}.profile-grid{grid-template-columns:1fr}.profile-hero{align-items:flex-start;flex-direction:column}.profile-content{padding:18px}.profile-detail{flex-direction:column;gap:5px}.profile-detail strong{text-align:left}}
+
+
+/* ---------- Profile page alignment fixes ---------- */
+/* Profile is a standalone page, not part of the fixed-sidebar app shell. */
+main.profile-shell {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(20px, 4vh, 42px) 20px;
+}
+
+.profile-card {
+  width: min(100%, 1180px);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.profile-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.profile-brand {
+  justify-self: start;
+  min-width: 0;
+}
+
+.profile-nav {
+  justify-self: center;
+}
+
+.profile-logout {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.profile-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-hero {
+  min-width: 0;
+}
+
+.profile-hero > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-grid {
+  align-items: stretch;
+}
+
+.profile-panel {
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  main.profile-shell {
+    padding: 16px;
+  }
+
+  .profile-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 14px;
+    padding: 18px;
+  }
+
+  .profile-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .profile-logout {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .profile-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .profile-nav button {
+    flex: 1;
+  }
+
+  .profile-hero {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .profile-avatar {
+    flex-basis: 76px;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 420px) {
+  .profile-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-detail {
+    align-items: flex-start;
+  }
+}
