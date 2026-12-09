@@ -1,14 +1,6 @@
 @import "tailwindcss";
 @import "../assets/lendloop.css";
 
-.detail-placeholder {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 12px;
-  color: var(--muted);
-}
-
 .detail-price {
   margin-top: 16px;
   color: var(--green-dark);
@@ -204,4 +196,9 @@
   .borrow-actions .btn { flex: 1; }
   .borrow-page-actions { justify-content: stretch; }
   .borrow-page-actions .btn { flex: 1; }
+}
+
+.detail-info-no-image {
+  max-width: 760px;
+  padding-top: 0;
 }

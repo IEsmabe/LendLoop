@@ -35,7 +35,6 @@ export default function ListingPage({ navigate, session, onLogout, onSave }) {
       <div className="field"><label htmlFor="item-condition">Condition</label><select id="item-condition" value={values.condition} onChange={e => update("condition", e.target.value)} required><option value="">Choose a condition</option>{conditions.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}</select></div>
       <div className="field"><label htmlFor="item-description">Description</label><textarea id="item-description" minLength={10} maxLength={2000} value={values.description} onChange={e => update("description", e.target.value)} required /><div className="field-hint">10 to 2,000 characters.</div></div>
       <div className="field"><label htmlFor="item-rate">Daily rate (₱)</label><input id="item-rate" type="number" min="0" step="0.01" value={values.dailyRate} onChange={e => update("dailyRate", e.target.value)} required /><div className="field-hint">Enter 0 if you are lending it for free.</div></div>
-      <p className="field-hint mb-16">Photo upload is not included in this integration.</p>
       <div className="row wrap"><Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create listing"}</Button><Button secondary onClick={() => navigate("/items")}>Cancel</Button></div>
     </form></section>
   </AppShell>;

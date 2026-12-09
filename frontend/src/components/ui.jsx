@@ -10,9 +10,8 @@ export function Icon({ name, size = 20 }) {
   const paths = {
     search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
     arrow: <path d="m9 18 6-6-6-6" />,
-    camera: <><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" /><circle cx="12" cy="13" r="3" /></>
   };
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.camera}</svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.arrow}</svg>;
 }
 export function PageTitle({ title, text }) {
   return <div className="page-title"><div className="kicker">LENDLOOP</div><h1>{title}</h1><p>{text}</p></div>;
@@ -51,10 +50,8 @@ export function AppShell({ active, session, navigate, onLogout, children }) {
 export function ItemCard({ item, onOpen }) {
   const ownerName = typeof item.owner === "object" ? item.owner?.fullName : "ADNU student";
   return <article className="item-card"><button className="item-card-button" type="button" onClick={onOpen} aria-label={`View ${item.title}`}>
-    <div className="image-wrap">{item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> :
-      <div className="item-image-placeholder" role="img" aria-label="No item photo provided"><Icon name="camera" size={32} /><span>No photo provided</span></div>}
-      <span className="availability"><i />{item.status === "AVAILABLE" ? "Available now" : "Unavailable"}</span></div>
-    <div className="item-body"><div className="eyebrow">{item.category} · {conditionLabel(item.condition)}</div>
+    <div className="item-body"><span className="availability inline"><i />{item.status === "AVAILABLE" ? "Available now" : "Unavailable"}</span>
+      <div className="eyebrow">{item.category} · {conditionLabel(item.condition)}</div>
       <div className="item-title">{item.title}</div><div className="owner"><span>{initials(ownerName)}</span>
         <div><strong>{ownerName}</strong><small>ADNU student</small></div></div>
       <div className="item-rate">{item.dailyRate === 0 ? "Free to borrow" : `₱${item.dailyRate} per day`}</div>
