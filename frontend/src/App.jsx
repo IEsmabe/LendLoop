@@ -63,7 +63,7 @@ export default function App() {
   }
 
   if (path === "/profile") {
-    return <ProfilePage user={session.user} onLogout={handleLogout} />;
+    return <ProfilePage user={session.user} session={session} navigate={navigate} onLogout={handleLogout} />;
   }
 
   if (path === "/requests") {

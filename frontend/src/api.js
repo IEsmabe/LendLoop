@@ -89,6 +89,7 @@ export const api = {
   createBorrowRequest: (token, payload) => request("/api/borrow-requests", { method: "POST", body: payload, token }),
   getBorrowRequests: (token) => request("/api/borrow-requests", { token }),
   updateBorrowRequestStatus: (token, requestId, status) => request(`/api/borrow-requests/${encodeURIComponent(requestId)}/status`, { method: "PATCH", body: { status }, token }),
+  updateBorrowReturn: (token, requestId, action) => request(`/api/borrow-requests/${encodeURIComponent(requestId)}/return`, { method: "PATCH", body: { action }, token }),
   createChat: (token, recipientId, itemId) => request("/api/chats", { method: "POST", body: { recipientId, ...(itemId ? { itemId } : {}) }, token }),
   getChats: (token) => request("/api/chats", { token }),
   getChatMessages: (token, chatId) => request(`/api/chats/${encodeURIComponent(chatId)}/messages`, { token }),
