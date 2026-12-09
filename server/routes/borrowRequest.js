@@ -156,4 +156,74 @@ router.patch("/:requestId/status", async (req, res) => {
   }
 });
 
+
+ 
+// Borrower requests a return; only the listing owner can confirm retrieval.
+router.patch("/:requestId/return", async (req, res) => {
+  try {
+    const { requestId } = req.params;
+    const { action } = req.body || {};
+    if (!mongoose.isValidObjectId(requestId)) {
+      return res.status(400).json({ message: "Invalid borrowing request ID." });
+    }
+    if (!["REQUEST_RETURN", "CONFIRM_RETRIEVAL"].includes(action)) {
+      return res.status(400).json({ message: "Choose a valid return action." });
+    }
+
+    const request = await BorrowRequest.findById(requestId);
+    if (!request) return res.status(404).json({ message: "Borrowing record not found." });
+
+    if (action === "REQUEST_RETURN") {
+      if (String(request.borrower) !== String(req.user.id)) {
+        return res.status(403).json({ message: "Only the borrower can request to return this item." });
+      }
+      if (request.status !== "APPROVED") {
+        return res.status(409).json({ message: "Only an active borrowed item can be returned." });
+      }
+      request.status = "RETURN_REQUESTED";
+    } else {
+      if (String(request.owner) !== String(req.user.id)) {
+        return res.status(403).json({ message: "Only the lender can confirm retrieval." });
+      }
+      if (request.status !== "RETURN_REQUESTED") {
+        return res.status(409).json({ message: "The borrower must request the return first." });
+      }
+      request.status = "RETURNED";
+      const itemUpdate = await Item.updateOne(
+        { _id: request.item, owner: req.user.id, status: "UNAVAILABLE" },
+        { $set: { status: "AVAILABLE" } }
+      );
+      if (itemUpdate.modifiedCount !== 1) {
+        return res.status(409).json({ message: "The item could not be marked available. Please review its listing status." });
+      }
+    }
+
+    await request.save();
+    const title = await Item.findById(request.item).select("title");
+    const recipient = action === "REQUEST_RETURN" ? request.owner : request.borrower;
+    try {
+      await Notification.create({
+        recipient,
+        actor: req.user.id,
+        type: action === "REQUEST_RETURN" ? "RETURN_REQUESTED" : "ITEM_RETURNED",
+        title: action === "REQUEST_RETURN" ? "Item return requested" : "Item retrieval confirmed",
+        message: action === "REQUEST_RETURN"
+          ? "The borrower requested to return " + (title?.title || "your item") + "."
+          : "The lender confirmed retrieval of " + (title?.title || "the item") + ".",
+        relatedEntity: { entityType: "BORROW_REQUEST", entityId: request._id }
+      });
+    } catch (notificationError) {
+      console.error("Return notification failed:", notificationError);
+    }
+    await request.populate([{ path: "borrower", select: "fullName email" }, { path: "owner", select: "fullName" }, { path: "item", select: "title category dailyRate" }]);
+    return res.json({
+      message: action === "REQUEST_RETURN" ? "Return request sent to the lender." : "Retrieval confirmed. The item is available again.",
+      request
+    });
+  } catch (error) {
+    console.error("Borrow item return error:", error);
+    return res.status(500).json({ message: "Unable to update the item return." });
+  }
+});
+
 module.exports = router;
