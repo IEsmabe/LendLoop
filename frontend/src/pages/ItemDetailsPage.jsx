@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AppShell, Alert, Button, Icon, StateBlock } from "../components/ui";
+import { AppShell, Alert, Button, StateBlock } from "../components/ui";
 
 function localDate(date) {
   const year = date.getFullYear(), month = String(date.getMonth() + 1).padStart(2, "0"), day = String(date.getDate()).padStart(2, "0");
@@ -32,10 +32,7 @@ export default function ItemDetailsPage({ navigate, session, onLogout, item, loa
     {loading ? <StateBlock type="loading" title="Loading item" message="Retrieving item details." />
       : error || !item ? <StateBlock type="error" title="Item unavailable" message={error || "This item could not be found."}
           action={onRetry ? <Button secondary onClick={onRetry}>Try again</Button> : null} />
-      : <div className="detail-grid">
-        {item.imageUrl ? <img className="detail-image" src={item.imageUrl} alt={item.title} />
-          : <div className="detail-image detail-placeholder" role="img" aria-label="No item photo provided"><Icon name="camera" size={42} /><span>No photo provided</span></div>}
-        <section className="detail-info">
+      : <section className="detail-info detail-info-no-image">
           <div className="detail-meta"><span className="pill active-pill">{item.status}</span><span className="pill">{item.condition?.replace("_", " ")}</span></div>
           <div className="eyebrow">{item.category}</div><h1>{item.title}</h1>
           <p className="detail-description">{item.description}</p>
@@ -64,7 +61,6 @@ export default function ItemDetailsPage({ navigate, session, onLogout, item, loa
               <div className="field"><label htmlFor="return-date">Proposed return date</label><input id="return-date" type="date" min={borrowDate} value={returnDate} onChange={e => setReturnDate(e.target.value)} required /></div>
               <Button type="submit" disabled={busy} className="full">{busy ? "Submitting…" : "Request to borrow"}</Button>
             </form>}
-        </section>
-      </div>}
+      </section>}
   </AppShell>;
 }
