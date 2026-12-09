@@ -25,3 +25,23 @@
 .profile-empty{line-height:1.6}
 .profile-danger{margin-top:10px;padding:11px 15px;border:0;border-radius:10px;color:white;background:#d9485a;font-weight:700;cursor:pointer}
 @media(max-width:700px){.profile-header{flex-wrap:wrap}.profile-nav{order:3;width:100%;justify-content:center}.profile-grid{grid-template-columns:1fr}.profile-hero{align-items:flex-start;flex-direction:column}.profile-content{padding:18px}.profile-detail{flex-direction:column;gap:5px}.profile-detail strong{text-align:left}}
+
+.profile-home-button{border:0;border-radius:10px;padding:10px 15px;color:#fff;background:#2458a6;font-weight:700;cursor:pointer}
+.profile-activity-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-activity-title h2{margin-bottom:12px}
+.profile-activity-title button{border:1px solid #dce4f1;border-radius:8px;padding:7px 10px;background:#fff;color:#2458a6;font-weight:700;cursor:pointer}
+.profile-subheading{margin:18px 0 10px;font-size:15px}
+.profile-activity-list{display:grid;gap:10px}
+.profile-activity-item{padding:14px;border:1px solid #e8edf5;border-radius:13px;background:#fbfcff}
+.profile-activity-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.profile-activity-heading h3{margin:0;font-size:15px}
+.profile-activity-heading p,.profile-activity-person,.profile-activity-dates{margin:5px 0 0;color:#697689;font-size:12px}
+.profile-activity-status{display:inline-block;padding:5px 8px;border-radius:999px;background:#eef3ff;color:#315a9b;font-size:11px;font-weight:700;white-space:nowrap}
+.profile-activity-status.return_requested{background:#fff5df;color:#946200}
+.profile-activity-status.returned{background:#e8faf4;color:#0f8a72}
+.profile-action-button{margin-top:11px;border:0;border-radius:9px;padding:9px 12px;color:#fff;background:#2458a6;font-weight:700;cursor:pointer}
+.profile-action-button:disabled,.profile-home-button:disabled{opacity:.6;cursor:wait}
+.profile-feedback{padding:9px 11px;border-radius:9px;font-size:13px}
+.profile-feedback.error{background:#fff1f2;color:#b42332}
+.profile-feedback.success{background:#e8faf4;color:#0f8a72}
+@media(max-width:700px){.profile-home-button{width:100%}.profile-activity-heading{flex-direction:column}}
