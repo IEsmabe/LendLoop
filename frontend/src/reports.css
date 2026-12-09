@@ -1,0 +1,46 @@
+.report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.8fr);
+  gap: 20px;
+  align-items: start;
+}
+.report-grid .form-card,
+.report-grid .osa-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 22px;
+}
+.report-grid h2 { margin: 0 0 10px; }
+.report-grid .muted,
+.report-grid .field-hint { color: #64748b; }
+.report-grid .small,
+.report-grid .field-hint { font-size: 13px; }
+.report-grid .mb-16 { margin-bottom: 16px; }
+.report-grid .mt-16 { margin-top: 16px; }
+.report-grid .field { display: grid; gap: 7px; margin: 16px 0; }
+.report-grid .field label { font-weight: 600; font-size: 14px; }
+.report-grid .field input,
+.report-grid .field select,
+.report-grid .field textarea {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 11px 12px;
+  font: inherit;
+  background: #fff;
+}
+.report-grid .field textarea { min-height: 130px; resize: vertical; }
+.report-grid .pill {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eaf5f1;
+  color: #176b50;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+@media (max-width: 760px) {
+  .report-grid { grid-template-columns: 1fr; }
+}
