@@ -132,7 +132,7 @@ const resendVerification = async (req, res) => {
 // Login
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, accountType } = req.body;
 
     if (
       typeof email !== "string" ||
@@ -145,7 +145,7 @@ const login = async (req, res) => {
       });
     }
 
-    const { token, user } = await loginUser({ email, password });
+    const { token, user } = await loginUser({ email, password, accountType });
 
     return res.json({
       message: "Login successful!",
