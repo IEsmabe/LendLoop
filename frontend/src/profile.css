@@ -45,3 +45,33 @@
 .profile-feedback.error{background:#fff1f2;color:#b42332}
 .profile-feedback.success{background:#e8faf4;color:#0f8a72}
 @media(max-width:700px){.profile-home-button{width:100%}.profile-activity-heading{flex-direction:column}}
+
+/* Profile content now shares the same global Figma app shell. */
+.profile-shell {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.profile-card {
+  max-width: none;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.profile-header {
+  justify-content: flex-start;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-content {
+  padding: 22px 0 0;
+  background: transparent;
+}
+.profile-hero {
+  border-radius: 16px;
+}
