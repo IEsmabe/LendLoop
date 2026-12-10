@@ -156,7 +156,11 @@ Configure these environment variables in the Render service settings:
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_long_random_secret
 CLIENT_URL=https://lend-loop-nu.vercel.app
+EMAIL_USER=your_gmail_address@gmail.com
+EMAIL_PASSWORD=your_16_character_gmail_app_password
 ```
+
+Email verification uses Gmail SMTP through Nodemailer. Enable 2-Step Verification on the sender Google account and create a Google App Password; use that App Password as `EMAIL_PASSWORD`, not your normal Gmail sign-in password. Set these values in Render Environment settings, then redeploy the backend. `CLIENT_URL` must be the deployed frontend origin so verification links open the LendLoop verification page. Keep sender credentials private and never commit them.
 
 Render provides the `PORT` value for the running service, so the application uses that value automatically.
 
