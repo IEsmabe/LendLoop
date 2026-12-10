@@ -12,7 +12,7 @@ export default function AuthPage({ onSubmit, onAuthenticated }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const isAdminLogin = mode === "admin";
   const isRegister = mode === "register";
-  const validEmail = (value) => /^[a-zA-Z0-9._%+-]+@adnu\\.edu\\.ph$/.test(value.trim());
+  const validEmail = (value) => /^[a-zA-Z0-9._%+-]+@adnu\.edu\.ph$/.test(value.trim());
 
   function changeMode(nextMode) {
     setMode(nextMode);
@@ -43,7 +43,8 @@ export default function AuthPage({ onSubmit, onAuthenticated }) {
         setPassword("");
         setConfirmPassword("");
       } else {
-        const result = await onSubmit("login", { email: email.trim(), password });
+        const accountType = isAdminLogin ? "ADMIN" : "STUDENT";
+        const result = await onSubmit("login", { email: email.trim(), password, accountType });
         if (!result.token || !result.user) throw new Error("The server returned an incomplete sign-in response. Please try again.");
         const expectedRole = isAdminLogin ? "ADMIN" : "STUDENT";
         if (result.user.role !== expectedRole) {
@@ -59,6 +60,10 @@ export default function AuthPage({ onSubmit, onAuthenticated }) {
         setError("Verify your university email before logging in.");
       } else if (requestError.status === 401) {
         setError("Incorrect email or password. Please try again.");
+      } else if (requestError.status === 403 && requestError.code === "ROLE_MISMATCH") {
+        setError(isAdminLogin
+          ? "This account is not registered as an administrator."
+          : "This is an administrator account. Please use Admin Login.");
       } else if (requestError.status === 409) {
         setError(requestError.message || "An account with this email already exists.");
       } else {
