@@ -84,6 +84,8 @@ export const api = {
     return request(`/api/items/search${query ? `?${query}` : ""}`, { token });
   },
   getItem: (token, id) => request(`/api/items/${encodeURIComponent(id)}`, { token }),
+  getMyItems: (token) => request("/api/items/mine", { token }),
+  archiveItem: (token, id) => request(`/api/items/${encodeURIComponent(id)}`, { method: "DELETE", token }),
   createItem: (token, payload) => request("/api/items", { method: "POST", body: payload, token }),
   updateItem: (token, id, payload) => request(`/api/items/${encodeURIComponent(id)}`, { method: "PATCH", body: payload, token }),
   createBorrowRequest: (token, payload) => request("/api/borrow-requests", { method: "POST", body: payload, token }),

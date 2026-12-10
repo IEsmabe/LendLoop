@@ -45,9 +45,14 @@ const itemSchema = new mongoose.Schema(
       min: 0
     },
 
+    archivedAt: {
+      type: Date,
+      default: null
+    },
+
     status: {
       type: String,
-      enum: ["AVAILABLE", "UNAVAILABLE"],
+      enum: ["AVAILABLE", "UNAVAILABLE", "ARCHIVED"],
       default: "AVAILABLE"
     }
   },

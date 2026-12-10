@@ -7,6 +7,7 @@ const protect = require("../middleware/authMiddleware");
 const {
   createItem,
   getItems,
+  getMyItems,
   getItemById,
   updateItem,
   deleteItem,
@@ -29,6 +30,9 @@ router.use(protect);
 
 // Search available items
 router.get("/search", searchItems);
+
+// Retrieve the signed-in student listings, including archived listings
+router.get("/mine", requireStudent, getMyItems);
 
 // Retrieve all available items
 router.get("/", getItems);

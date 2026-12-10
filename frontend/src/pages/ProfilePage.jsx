@@ -15,6 +15,9 @@ const labels = {
 export default function ProfilePage({ user, session, navigate, onLogout }) {
   const [activeTab, setActiveTab] = useState("profile");
   const [requests, setRequests] = useState([]);
+  const [myItems, setMyItems] = useState([]);
+  const [listingsLoading, setListingsLoading] = useState(true);
+  const [archivingId, setArchivingId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -33,7 +36,40 @@ export default function ProfilePage({ user, session, navigate, onLogout }) {
     }
   }, [session.token]);
 
-  useEffect(() => { loadActivity(); }, [loadActivity]);
+  const loadMyListings = useCallback(async () => {
+    if (session.user?.role !== "STUDENT") {
+      setMyItems([]);
+      setListingsLoading(false);
+      return;
+    }
+    setListingsLoading(true);
+    try {
+      const result = await api.getMyItems(session.token);
+      setMyItems(Array.isArray(result.items) ? result.items : []);
+    } catch (err) {
+      setError(err.message || "Unable to load your listings.");
+    } finally {
+      setListingsLoading(false);
+    }
+  }, [session.token, session.user?.role]);
+
+  useEffect(() => { loadActivity(); loadMyListings(); }, [loadActivity, loadMyListings]);
+
+  async function archiveListing(item) {
+    if (!window.confirm("Archive this listing? It will disappear from Discover, but its borrowing history will be kept.")) return;
+    setArchivingId(item._id);
+    setError("");
+    setNotice("");
+    try {
+      const result = await api.archiveItem(session.token, item._id);
+      setNotice(result.message || "Listing archived.");
+      await loadMyListings();
+    } catch (err) {
+      setError(err.message || "Unable to archive this listing.");
+    } finally {
+      setArchivingId("");
+    }
+  }
 
   async function updateReturn(requestId, action) {
     setBusyId(requestId);
@@ -117,6 +153,24 @@ export default function ProfilePage({ user, session, navigate, onLogout }) {
                   {notice ? <p className="profile-feedback success">{notice}</p> : null}
                   {loading ? <p className="profile-empty">Loading your activity…</p> : (
                     <>
+                      <h3 className="profile-subheading">My listings ({myItems.length})</h3>
+                      {listingsLoading ? <p className="profile-empty">Loading your listings…</p> : myItems.length === 0 ? <p className="profile-empty">You have not created any listings yet.</p> : (
+                        <div className="profile-activity-list">
+                          {myItems.map(item => (
+                            <article className="profile-activity-item" key={item._id}>
+                              <div className="profile-activity-heading">
+                                <div><h3>{item.title}</h3><p>{item.category} · {item.dailyRate === 0 ? "Free to borrow" : "₱" + item.dailyRate + " per day"}</p></div>
+                                <span className={"profile-activity-status " + String(item.status).toLowerCase()}>{item.status === "ARCHIVED" ? "Archived" : item.status === "UNAVAILABLE" ? "On loan" : "Available"}</span>
+                              </div>
+                              {item.status !== "ARCHIVED" ? (
+                                <button className="profile-action-button archive-listing-button" type="button" disabled={archivingId === item._id || item.status === "UNAVAILABLE"} onClick={() => archiveListing(item)}>
+                                  {archivingId === item._id ? "Archiving…" : "Archive listing"}
+                                </button>
+                              ) : <p className="profile-activity-dates">This listing is archived and hidden from Discover.</p>}
+                            </article>
+                          ))}
+                        </div>
+                      )}
                       <h3 className="profile-subheading">Items borrowed ({borrowed.length})</h3>
                       <ActivityList records={borrowed} received={false} />
                       <h3 className="profile-subheading">Items lent ({lent.length})</h3>
