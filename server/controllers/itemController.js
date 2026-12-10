@@ -1,6 +1,7 @@
 
 const mongoose = require("mongoose");
 const Item = require("../models/Item");
+const BorrowRequest = require("../models/BorrowRequest");
 
 // Allowed item fields
 const allowedConditions = [
@@ -131,6 +132,16 @@ const getItems = async (req, res) => {
     return res.status(500).json({
       message: "Unable to retrieve items."
     });
+  }
+};
+
+const getMyItems = async (req, res) => {
+  try {
+    const items = await Item.find({ owner: req.user.id }).sort({ updatedAt: -1 });
+    return res.json({ message: "Your listings were retrieved successfully.", items });
+  } catch (error) {
+    console.error("Get my listings error:", error);
+    return res.status(500).json({ message: "Unable to retrieve your listings." });
   }
 };
 
@@ -327,43 +338,31 @@ const updateItem = async (req, res) => {
 const deleteItem = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: "Invalid item ID." });
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: "Invalid item ID."
-      });
-    }
-
-    // Only the owner can delete the listing.
-    const item = await Item.findOneAndDelete({
-      _id: id,
-      owner: req.user.id
-    });
-
+    const item = await Item.findOne({ _id: id, owner: req.user.id });
     if (!item) {
       const existingItem = await Item.exists({ _id: id });
-
-      if (!existingItem) {
-        return res.status(404).json({
-          message: "Item not found."
-        });
-      }
-
-      return res.status(403).json({
-        message: "You are not authorized to delete this item."
-      });
+      if (!existingItem) return res.status(404).json({ message: "Item not found." });
+      return res.status(403).json({ message: "You are not authorized to archive this item." });
     }
+    if (item.status === "ARCHIVED") return res.status(409).json({ message: "This listing is already archived." });
 
-    return res.json({
-      message: "Item deleted successfully."
+    const activeRequest = await BorrowRequest.exists({
+      item: item._id,
+      status: { $in: ["PENDING", "APPROVED", "RETURN_REQUESTED"] }
+    });
+    if (activeRequest) return res.status(409).json({
+      message: "This listing cannot be archived while it has a pending request or an active loan. Resolve the request or confirm the return first."
     });
 
+    item.status = "ARCHIVED";
+    item.archivedAt = new Date();
+    await item.save();
+    return res.json({ message: "Listing archived successfully. Its borrowing history has been preserved.", item });
   } catch (error) {
-    console.error("Delete item error:", error);
-
-    return res.status(500).json({
-      message: "Unable to delete item."
-    });
+    console.error("Archive item error:", error);
+    return res.status(500).json({ message: "Unable to archive this listing." });
   }
 };
 
@@ -451,6 +450,7 @@ const searchItems = async (req, res) => {
 module.exports = {
   createItem,
   getItems,
+  getMyItems,
   getItemById,
   updateItem,
   deleteItem,
