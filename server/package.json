@@ -4,8 +4,9 @@
   "description": "Student-to-student borrowing and lending platform for ADNU",
   "main": "index.js",
   "scripts": {
-      "start": "node server.js",
-      "dev": "nodemon server.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "create-admin": "node scripts/createAdmin.js"
   },
   "repository": {
     "type": "git",
