@@ -54,7 +54,7 @@ export function AppShell({ active, session, navigate, onLogout, children }) {
       </nav>
       <button type="button" className="sidebar-profile" onClick={() => go("/profile")}>
         <div className="avatar">{initials(session?.user?.fullName)}</div>
-        <div><strong>{session?.user?.fullName || "ADNU Student"}</strong><small>Verified student</small></div>
+        <div><strong>{session?.user?.fullName || "ADNU Student"}</strong><small>{session?.user?.role === "ADMIN" ? "Administrator" : "Verified student"}</small></div>
         <span className="profile-more" aria-hidden="true">•••</span>
       </button>
     </aside>
