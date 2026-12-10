@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
+import { AppShell } from "../components/ui";
 import "../profile.css";
 
 const labels = {
@@ -83,67 +84,67 @@ export default function ProfilePage({ user, session, navigate, onLogout }) {
   }
 
   return (
-    <main className="profile-shell">
-      <section className="profile-card">
-        <header className="profile-header">
-          <div className="profile-brand"><span className="profile-brand-mark">L</span><strong>LendLoop</strong></div>
-          <nav className="profile-nav" aria-label="Profile sections">
-            <button className={activeTab === "profile" ? "active" : ""} onClick={() => setActiveTab("profile")} type="button">Profile</button>
-            <button className={activeTab === "account" ? "active" : ""} onClick={() => setActiveTab("account")} type="button">Account</button>
-          </nav>
-          <button className="profile-home-button" type="button" onClick={() => navigate("/items")}>← Back to Home</button>
-        </header>
-        {activeTab === "profile" ? (
-          <div className="profile-content">
-            <section className="profile-hero">
-              <div className="profile-avatar">{initials || "S"}</div>
-              <div>
-                <p className="profile-eyebrow">ADNU STUDENT PROFILE</p>
-                <h1>{user?.fullName || "Student"}</h1>
-                <p className="profile-email">{user?.email}</p>
-                <span className="profile-status">Authenticated account</span>
+    <AppShell active="Profile" session={session} navigate={navigate} onLogout={onLogout}>
+      <div className="profile-shell">
+        <section className="profile-card">
+          <header className="profile-header">
+            <nav className="profile-nav" aria-label="Profile sections">
+              <button className={activeTab === "profile" ? "active" : ""} onClick={() => setActiveTab("profile")} type="button">Profile</button>
+              <button className={activeTab === "account" ? "active" : ""} onClick={() => setActiveTab("account")} type="button">Account</button>
+            </nav>
+          </header>
+          {activeTab === "profile" ? (
+            <div className="profile-content">
+              <section className="profile-hero">
+                <div className="profile-avatar">{initials || "S"}</div>
+                <div>
+                  <p className="profile-eyebrow">ADNU STUDENT PROFILE</p>
+                  <h1>{user?.fullName || "Student"}</h1>
+                  <p className="profile-email">{user?.email}</p>
+                  <span className="profile-status">Authenticated account</span>
+                </div>
+              </section>
+              <div className="profile-grid">
+                <section className="profile-panel">
+                  <h2>Personal details</h2>
+                  <div className="profile-detail"><span>Full name</span><strong>{user?.fullName || "Not provided"}</strong></div>
+                  <div className="profile-detail"><span>University email</span><strong>{user?.email || "Not provided"}</strong></div>
+                  <div className="profile-detail"><span>Account role</span><strong>{user?.role || "Student"}</strong></div>
+                </section>
+                <section className="profile-panel">
+                  <div className="profile-activity-title"><h2>LendLoop activity</h2><button type="button" onClick={loadActivity} disabled={loading}>Refresh</button></div>
+                  {error ? <p className="profile-feedback error">{error}</p> : null}
+                  {notice ? <p className="profile-feedback success">{notice}</p> : null}
+                  {loading ? <p className="profile-empty">Loading your activity…</p> : (
+                    <>
+                      <h3 className="profile-subheading">Items borrowed ({borrowed.length})</h3>
+                      <ActivityList records={borrowed} received={false} />
+                      <h3 className="profile-subheading">Items lent ({lent.length})</h3>
+                      <ActivityList records={lent} received />
+                    </>
+                  )}
+                </section>
               </div>
-            </section>
-            <div className="profile-grid">
-              <section className="profile-panel">
-                <h2>Personal details</h2>
-                <div className="profile-detail"><span>Full name</span><strong>{user?.fullName || "Not provided"}</strong></div>
-                <div className="profile-detail"><span>University email</span><strong>{user?.email || "Not provided"}</strong></div>
-                <div className="profile-detail"><span>Account role</span><strong>{user?.role || "Student"}</strong></div>
-              </section>
-              <section className="profile-panel">
-                <div className="profile-activity-title"><h2>LendLoop activity</h2><button type="button" onClick={loadActivity} disabled={loading}>Refresh</button></div>
-                {error ? <p className="profile-feedback error">{error}</p> : null}
-                {notice ? <p className="profile-feedback success">{notice}</p> : null}
-                {loading ? <p className="profile-empty">Loading your activity…</p> : (
-                  <>
-                    <h3 className="profile-subheading">Items borrowed ({borrowed.length})</h3>
-                    <ActivityList records={borrowed} received={false} />
-                    <h3 className="profile-subheading">Items lent ({lent.length})</h3>
-                    <ActivityList records={lent} received />
-                  </>
-                )}
-              </section>
             </div>
-          </div>
-        ) : (
-          <div className="profile-content">
-            <p className="profile-eyebrow">ACCOUNT SETTINGS</p><h1>Account overview</h1>
-            <div className="profile-grid">
-              <section className="profile-panel">
-                <h2>Account security</h2>
-                <div className="profile-detail"><span>Email verification</span><strong className="profile-verified">Verified</strong></div>
-                <div className="profile-detail"><span>Account status</span><strong>Active</strong></div>
-                <div className="profile-detail"><span>Sign-in method</span><strong>Email and password</strong></div>
-              </section>
-              <section className="profile-panel">
-                <h2>Session</h2><p className="profile-empty">You are currently signed in to LendLoop.</p>
-                <button className="profile-danger" type="button" onClick={onLogout}>Log out of LendLoop</button>
-              </section>
+          ) : (
+            <div className="profile-content">
+              <p className="profile-eyebrow">ACCOUNT SETTINGS</p><h1>Account overview</h1>
+              <div className="profile-grid">
+                <section className="profile-panel">
+                  <h2>Account security</h2>
+                  <div className="profile-detail"><span>Email verification</span><strong className="profile-verified">Verified</strong></div>
+                  <div className="profile-detail"><span>Account status</span><strong>Active</strong></div>
+                  <div className="profile-detail"><span>Sign-in method</span><strong>Email and password</strong></div>
+                </section>
+                <section className="profile-panel">
+                  <h2>Session</h2><p className="profile-empty">You are currently signed in to LendLoop.</p>
+                  <button className="profile-danger" type="button" onClick={onLogout}>Log out of LendLoop</button>
+                </section>
+              </div>
             </div>
-          </div>
-        )}
-      </section>
-    </main>
+          )}
+        </section>
+      </div>
+    </AppShell>
   );
 }

@@ -2,17 +2,25 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { AppShell, Alert, Button, PageTitle, StateBlock } from "../components/ui";
 
+const labels = {
+  PENDING: "Pending",
+  APPROVED: "Active loan",
+  REJECTED: "Declined",
+  CANCELLED: "Cancelled",
+  RETURN_REQUESTED: "Return requested",
+  RETURNED: "Returned"
+};
+
 function formatDate(value) {
   if (!value) return "Not specified";
-  return new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-}
-
-function statusLabel(status) {
-  return ({ PENDING: "Pending", APPROVED: "Approved", REJECTED: "Declined", CANCELLED: "Cancelled" })[status] || status;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not specified";
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
 export default function BorrowRequestsPage({ navigate, session, onLogout }) {
   const [requests, setRequests] = useState([]);
+  const [tab, setTab] = useState("borrowing");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -25,7 +33,7 @@ export default function BorrowRequestsPage({ navigate, session, onLogout }) {
       const result = await api.getBorrowRequests(session.token);
       setRequests(Array.isArray(result.requests) ? result.requests : []);
     } catch (err) {
-      setError(err.message || "Unable to load borrowing requests.");
+      setError(err.message || "Unable to load your loans.");
     } finally {
       setLoading(false);
     }
@@ -33,7 +41,7 @@ export default function BorrowRequestsPage({ navigate, session, onLogout }) {
 
   useEffect(() => { loadRequests(); }, [loadRequests]);
 
-  async function decide(requestId, status) {
+  async function updateStatus(requestId, status) {
     setBusyId(requestId);
     setNotice("");
     setError("");
@@ -42,56 +50,81 @@ export default function BorrowRequestsPage({ navigate, session, onLogout }) {
       setNotice(result.message || "Borrowing request updated.");
       await loadRequests();
     } catch (err) {
-      setError(err.message || "Unable to update this borrowing request.");
+      setError(err.message || "Unable to update this request.");
     } finally {
       setBusyId("");
     }
   }
 
-  const incoming = requests.filter(request => String(request.owner?._id || request.owner) === String(session.user.id));
-  const outgoing = requests.filter(request => String(request.borrower?._id || request.borrower) === String(session.user.id));
+  async function updateReturn(requestId, action) {
+    setBusyId(requestId);
+    setNotice("");
+    setError("");
+    try {
+      const result = await api.updateBorrowReturn(session.token, requestId, action);
+      setNotice(result.message || "Loan status updated.");
+      await loadRequests();
+    } catch (err) {
+      setError(err.message || "Unable to update the return status.");
+    } finally {
+      setBusyId("");
+    }
+  }
 
-  function RequestCard({ request, received }) {
-    const person = received ? request.borrower : request.owner;
-    const name = person?.fullName || (received ? "ADNU student" : "Item owner");
-    const item = request.item;
-    return <article className="borrow-request-card">
-      <div className="borrow-request-main">
-        <div className="borrow-request-top">
-          <span className="borrow-request-category">{item?.category || "Item request"}</span>
-          <span className={`borrow-status ${String(request.status || "").toLowerCase()}`}>{statusLabel(request.status)}</span>
+  const currentId = String(session.user.id || session.user._id);
+  const borrowing = requests.filter(request => String(request.borrower?._id || request.borrower) === currentId);
+  const lending = requests.filter(request => String(request.owner?._id || request.owner) === currentId);
+  const visible = tab === "borrowing" ? borrowing : lending;
+
+  function LoanCard({ request, received }) {
+    const item = request.item || {};
+    const otherPerson = received ? request.borrower : request.owner;
+    const otherName = otherPerson?.fullName || (received ? "ADNU student" : "Item owner");
+    const status = request.status || "PENDING";
+    const isBusy = busyId === request._id;
+    const isOverdue = request.returnDate && new Date(request.returnDate) < new Date() && status === "APPROVED";
+
+    return <article className="loan-row">
+      <div className="loan-copy">
+        <div className="loan-status-line">
+          <span className={"loan-status " + status.toLowerCase()}>{labels[status] || status}</span>
+          <span className="loan-category">{item.category || "ITEM"}</span>
         </div>
-        <h3>{item?.title || "Unavailable item"}</h3>
-        <p className="borrow-person">{received ? "Requested by" : "Item owner"}: <strong>{name}</strong>{received && person?.email ? <span> · {person.email}</span> : null}</p>
-        <div className="borrow-dates">
-          <span><small>Borrow date</small><strong>{formatDate(request.borrowDate)}</strong></span>
-          <span><small>Return date</small><strong>{formatDate(request.returnDate)}</strong></span>
-        </div>
+        <h3>{item.title || "Item listing unavailable"}</h3>
+        <p className="loan-person">{received ? "Requested by " : "Borrowed from "}<strong>{otherName}</strong></p>
       </div>
-      {received && request.status === "PENDING" ? <div className="borrow-actions">
-        <Button disabled={busyId === request._id} onClick={() => decide(request._id, "APPROVED")}>{busyId === request._id ? "Updating…" : "Accept request"}</Button>
-        <Button secondary disabled={busyId === request._id} onClick={() => decide(request._id, "REJECTED")}>Decline</Button>
-      </div> : null}
+      <div className="loan-date">
+        <small>{status === "PENDING" ? "REQUESTED" : "RETURN BY"}</small>
+        <strong>{status === "PENDING" ? formatDate(request.createdAt || request.borrowDate) : formatDate(request.returnDate)}</strong>
+        <span className={isOverdue ? "overdue" : ""}>{isOverdue ? "Past due" : status === "RETURNED" ? "Completed" : status === "RETURN_REQUESTED" ? "Awaiting confirmation" : status === "PENDING" ? "Awaiting response" : " "}</span>
+      </div>
+      <div className="loan-actions">
+        {received && status === "PENDING" ? <>
+          <Button disabled={isBusy} onClick={() => updateStatus(request._id, "APPROVED")}>{isBusy ? "Updating…" : "Accept request"}</Button>
+          <Button secondary disabled={isBusy} onClick={() => updateStatus(request._id, "REJECTED")}>Decline</Button>
+        </> : null}
+        {!received && status === "APPROVED" ? <Button disabled={isBusy} onClick={() => updateReturn(request._id, "REQUEST_RETURN")}>{isBusy ? "Updating…" : "Request return"}</Button> : null}
+        {received && status === "RETURN_REQUESTED" ? <Button disabled={isBusy} onClick={() => updateReturn(request._id, "CONFIRM_RETRIEVAL")}>{isBusy ? "Updating…" : "Confirm return"}</Button> : null}
+      </div>
     </article>;
   }
 
   return <AppShell active="Requests" session={session} navigate={navigate} onLogout={onLogout}>
-    <PageTitle title="Borrow requests" text="Review requests for your listings and keep track of items you want to borrow." />
-    <div className="borrow-page-actions"><Button secondary onClick={() => navigate("/items")}>← Back to discover</Button><Button secondary onClick={loadRequests} disabled={loading}>Refresh</Button></div>
+    <PageTitle title="My loans" text="Track requests, active loans, and lending activity." />
     {notice ? <Alert type="success">{notice}</Alert> : null}
     {error ? <Alert type="error">{error}</Alert> : null}
-    <section className="borrow-section">
-      <div className="borrow-section-heading"><h2>Requests received</h2><span>{incoming.length}</span></div>
-      <p className="borrow-section-help">These are students asking to borrow items that you listed.</p>
-      {loading ? <StateBlock type="loading" title="Loading requests" message="Retrieving your borrowing requests." />
-        : incoming.length ? <div className="borrow-request-list">{incoming.map(request => <RequestCard key={request._id} request={request} received />)}</div>
-        : <StateBlock title="No incoming requests" message="When someone requests one of your items, it will appear here." />}
-    </section>
-    <section className="borrow-section">
-      <div className="borrow-section-heading"><h2>Requests sent</h2><span>{outgoing.length}</span></div>
-      <p className="borrow-section-help">Track the status of items you have requested to borrow.</p>
-      {loading ? null : outgoing.length ? <div className="borrow-request-list">{outgoing.map(request => <RequestCard key={request._id} request={request} />)}</div>
-        : <StateBlock title="No requests sent" message="Items you request to borrow will appear here." />}
+    <div className="loans-toolbar">
+      <div className="loan-tabs" role="tablist" aria-label="Loan activity">
+        <button type="button" role="tab" aria-selected={tab === "borrowing"} className={tab === "borrowing" ? "selected" : ""} onClick={() => setTab("borrowing")}>Borrowing <span>{borrowing.length}</span></button>
+        <button type="button" role="tab" aria-selected={tab === "lending"} className={tab === "lending" ? "selected" : ""} onClick={() => setTab("lending")}>Lending <span>{lending.length}</span></button>
+      </div>
+      <button type="button" className="loan-refresh" onClick={loadRequests} disabled={loading}>Refresh</button>
+    </div>
+    <section className="loan-list" role="tabpanel">
+      {loading ? <StateBlock type="loading" title="Loading your loans" message="Retrieving your borrowing and lending activity." />
+        : error && visible.length === 0 ? <StateBlock type="error" title="Unable to load loans" message={error} action={<Button onClick={loadRequests}>Try again</Button>} />
+        : visible.length ? visible.map(request => <LoanCard key={request._id} request={request} received={tab === "lending"} />)
+        : <StateBlock title={tab === "borrowing" ? "No borrowed items yet" : "No lending activity yet"} message={tab === "borrowing" ? "Items you request to borrow will appear here." : "Requests for your listed items will appear here."} />}
     </section>
   </AppShell>;
 }
