@@ -122,9 +122,9 @@ const resendVerification = async (req, res) => {
     return res.json(response);
 
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      message: "Unable to resend verification email."
+    console.error("Resend verification failed:", error.message);
+    return res.status(503).json({
+      message: "We could not send the verification email right now. Please try again later or contact support."
     });
   }
 };

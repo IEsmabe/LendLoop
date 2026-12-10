@@ -202,3 +202,23 @@
   max-width: 760px;
   padding-top: 0;
 }
+
+
+.auth-resend {
+  margin-top: 16px;
+  text-align: center;
+}
+.auth-resend .text-button {
+  border: 0;
+  padding: 8px 4px;
+  background: transparent;
+  color: var(--green-dark);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-resend .text-button:disabled {
+  cursor: wait;
+  opacity: .6;
+}

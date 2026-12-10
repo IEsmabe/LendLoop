@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Alert, Button } from "../components/ui";
+import { api } from "../api";
 
 export default function AuthPage({ onSubmit, onAuthenticated }) {
   const [mode, setMode] = useState("login");
   const [busy, setBusy] = useState(false);
+  const [resendBusy, setResendBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [email, setEmail] = useState("");
@@ -11,6 +13,21 @@ export default function AuthPage({ onSubmit, onAuthenticated }) {
   const [fullName, setFullName] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const validEmail = (value) => /^[a-zA-Z0-9._%+-]+@adnu\.edu\.ph$/.test(value.trim());
+
+  async function resendVerification() {
+    setError("");
+    setSuccess("");
+    if (!validEmail(email)) return setError("Enter your @adnu.edu.ph email address first.");
+    setResendBusy(true);
+    try {
+      const result = await api.resendVerification(email.trim());
+      setSuccess(result.message || "If your account is eligible, a new verification email has been sent.");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to send the verification email. Please try again later.");
+    } finally {
+      setResendBusy(false);
+    }
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -93,6 +110,11 @@ export default function AuthPage({ onSubmit, onAuthenticated }) {
           {busy ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
         </Button>
       </form>
+      {mode === "login" && <div className="auth-resend">
+        <button type="button" className="text-button" onClick={resendVerification} disabled={resendBusy}>
+          {resendBusy ? "Sending..." : "Didn’t receive the verification email? Resend"}
+        </button>
+      </div>}
       <p className="auth-footer">LendLoop is for the ADNU student community.</p>
     </section>
   </main>;
