@@ -298,7 +298,8 @@ const updateItem = async (req, res) => {
     const item = await Item.findOneAndUpdate(
       {
         _id: id,
-        owner: req.user.id
+        owner: req.user.id,
+        status: { $ne: "ARCHIVED" }
       },
       { $set: req.body },
       {
