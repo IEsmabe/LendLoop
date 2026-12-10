@@ -15,20 +15,11 @@ const transporter = nodemailer.createTransport({
   }
 });
 
-// Generate verification token
-const generateToken = () => {
-  return crypto.randomBytes(32).toString("hex");
-};
+const generateToken = () => crypto.randomBytes(32).toString("hex");
+const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
 
-// Hash verification token
-const hashToken = (token) => {
-  return crypto.createHash("sha256").update(token).digest("hex");
-};
-
-// Send verification email
 const sendVerificationEmail = async (email, token) => {
   const verificationLink = `${process.env.CLIENT_URL}/verify-email?token=${token}`;
-
   await transporter.sendMail({
     from: `"LendLoop" <${process.env.EMAIL_USER}>`,
     to: email,
@@ -49,7 +40,6 @@ const sendVerificationEmail = async (email, token) => {
 
 const registerUser = async ({ fullName, email, password }) => {
   const normalizedEmail = email.trim().toLowerCase();
-
   const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
     const error = new Error("Email is already registered.");
@@ -58,7 +48,6 @@ const registerUser = async ({ fullName, email, password }) => {
   }
 
   const hashedPassword = await bcrypt.hash(password, 12);
-
   const user = await User.create({
     fullName: fullName.trim(),
     email: normalizedEmail,
@@ -66,11 +55,9 @@ const registerUser = async ({ fullName, email, password }) => {
   });
 
   const token = generateToken();
-  const tokenHash = hashToken(token);
-
   await EmailVerification.create({
     userId: user._id,
-    tokenHash,
+    tokenHash: hashToken(token),
     expiresAt: new Date(Date.now() + 15 * 60 * 1000)
   });
 
@@ -81,19 +68,15 @@ const registerUser = async ({ fullName, email, password }) => {
     console.error("Email delivery failed:", emailError.message);
     emailSent = false;
   }
-
   return { user, emailSent };
 };
 
 const verifyUserEmail = async (token) => {
-  const tokenHash = hashToken(token);
-
   const verification = await EmailVerification.findOne({
-    tokenHash,
+    tokenHash: hashToken(token),
     expiresAt: { $gt: new Date() },
     verifiedAt: null
   });
-
   if (!verification) {
     const error = new Error("Invalid or expired verification link.");
     error.statusCode = 400;
@@ -106,7 +89,6 @@ const verifyUserEmail = async (token) => {
     error.statusCode = 404;
     throw error;
   }
-
   if (user.isEmailVerified) {
     const error = new Error("Email has already been verified.");
     error.statusCode = 400;
@@ -115,56 +97,43 @@ const verifyUserEmail = async (token) => {
 
   user.isEmailVerified = true;
   await user.save();
-
   verification.verifiedAt = new Date();
   await verification.save();
-
   return user;
 };
 
 const resendUserVerification = async (email) => {
-  const user = await User.findOne({
-    email: email.trim().toLowerCase()
-  });
-
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
   const genericResponse = {
     message: "If an eligible unverified account exists, a verification email will be sent."
   };
-
-  if (!user || user.isEmailVerified) {
-    return genericResponse;
-  }
+  if (!user || user.isEmailVerified) return genericResponse;
 
   const token = generateToken();
-
   await EmailVerification.deleteMany({ userId: user._id });
-
   await EmailVerification.create({
     userId: user._id,
     tokenHash: hashToken(token),
     expiresAt: new Date(Date.now() + 15 * 60 * 1000)
   });
-
   await sendVerificationEmail(user.email, token);
-
   return genericResponse;
 };
 
-const loginUser = async ({ email, password }) => {
-  const user = await User.findOne({
-    email: email.trim().toLowerCase()
-  }).select("+password");
+const loginUser = async ({ email, password, accountType = "STUDENT" }) => {
+  const expectedRole = accountType === "ADMIN" ? "ADMIN" : "STUDENT";
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+password");
 
-  if (!user) {
+  if (!user || !(await bcrypt.compare(password, user.password))) {
     const error = new Error("Invalid email or password.");
     error.statusCode = 401;
     throw error;
   }
 
-  const passwordMatch = await bcrypt.compare(password, user.password);
-  if (!passwordMatch) {
-    const error = new Error("Invalid email or password.");
-    error.statusCode = 401;
+  if (user.role !== expectedRole) {
+    const error = new Error("This account does not have the requested access level.");
+    error.statusCode = 403;
+    error.code = "ROLE_MISMATCH";
     throw error;
   }
 
@@ -181,33 +150,23 @@ const loginUser = async ({ email, password }) => {
     throw error;
   }
 
-  if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not configured.");
-  }
+  if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is not configured.");
 
   const token = jwt.sign(
-    {
-      id: user._id.toString(),
-      role: user.role
-    },
+    { id: user._id.toString(), role: user.role },
     process.env.JWT_SECRET,
-    {
-      expiresIn: "1d"
-    }
+    { expiresIn: "1d" }
   );
-
   return { token, user };
 };
 
 const getUserById = async (userId) => {
   const user = await User.findById(userId);
-
   if (!user) {
     const error = new Error("User not found.");
     error.statusCode = 404;
     throw error;
   }
-
   return user;
 };
 
