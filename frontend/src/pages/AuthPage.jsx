@@ -14,7 +14,22 @@ export default function AuthPage({ onSubmit, onAuthenticated }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const validEmail = (value) => /^[a-zA-Z0-9._%+-]+@adnu\.edu\.ph$/.test(value.trim());
 
-  async function resendVerification() {\n    setError("");\n    setSuccess("");\n    if (!validEmail(email)) return setError("Enter your @adnu.edu.ph email address first.");\n    setResendBusy(true);\n    try {\n      const result = await api.resendVerification(email.trim());\n      setSuccess(result.message || "If your account is eligible, a new verification email has been sent.");\n    } catch (requestError) {\n      setError(requestError.message || "Unable to send the verification email. Please try again later.");\n    } finally {\n      setResendBusy(false);\n    }\n  }\n\n  async function submit(event) {
+  async function resendVerification() {
+    setError("");
+    setSuccess("");
+    if (!validEmail(email)) return setError("Enter your @adnu.edu.ph email address first.");
+    setResendBusy(true);
+    try {
+      const result = await api.resendVerification(email.trim());
+      setSuccess(result.message || "If your account is eligible, a new verification email has been sent.");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to send the verification email. Please try again later.");
+    } finally {
+      setResendBusy(false);
+    }
+  }
+
+  async function submit(event) {
     event.preventDefault();
     setError("");
     setSuccess("");
@@ -95,7 +110,12 @@ export default function AuthPage({ onSubmit, onAuthenticated }) {
           {busy ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
         </Button>
       </form>
-      {mode === "login" && <div className="auth-resend">\n        <button type="button" className="text-button" onClick={resendVerification} disabled={resendBusy}>\n          {resendBusy ? "Sending..." : "Didn’t receive the verification email? Resend"}\n        </button>\n      </div>}\n      <p className="auth-footer">LendLoop is for the ADNU student community.</p>
+      {mode === "login" && <div className="auth-resend">
+        <button type="button" className="text-button" onClick={resendVerification} disabled={resendBusy}>
+          {resendBusy ? "Sending..." : "Didn’t receive the verification email? Resend"}
+        </button>
+      </div>}
+      <p className="auth-footer">LendLoop is for the ADNU student community.</p>
     </section>
   </main>;
 }
