@@ -75,6 +75,7 @@ export const api = {
   register: (payload) => request("/api/auth/register", { method: "POST", body: payload }),
   login: (payload) => request("/api/auth/login", { method: "POST", body: payload }),
   verifyEmail: (token) => request("/api/auth/verify-email", { method: "POST", body: { token } }),
+  resendVerification: (email) => request("/api/auth/resend-verification", { method: "POST", body: { email } }),
   getItems: (token, filters = {}) => {
     const query = buildQuery(filters);
     return request(`/api/items${query ? `?${query}` : ""}`, { token });
