@@ -37,6 +37,11 @@ export default function ProfilePage({ user, session, navigate, onLogout }) {
   }, [session.token]);
 
   const loadMyListings = useCallback(async () => {
+    if (session.user?.role !== "STUDENT") {
+      setMyItems([]);
+      setListingsLoading(false);
+      return;
+    }
     setListingsLoading(true);
     try {
       const result = await api.getMyItems(session.token);
@@ -46,7 +51,7 @@ export default function ProfilePage({ user, session, navigate, onLogout }) {
     } finally {
       setListingsLoading(false);
     }
-  }, [session.token]);
+  }, [session.token, session.user?.role]);
 
   useEffect(() => { loadActivity(); loadMyListings(); }, [loadActivity, loadMyListings]);
 
